@@ -16,7 +16,7 @@ sealed class Hub : Form
     readonly ComboBox account=Picker(),project=Picker(),period=Picker(),mode=Picker();
     readonly Button[] tabs=new Button[3];
     readonly Label title=new Label(),status=new Label(),empty=new Label();
-    readonly Button open,preview,stage,clear;
+    readonly Button open,preview,stage,clear,deliveries;
     readonly TextBox detail=new TextBox {Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,BorderStyle=BorderStyle.None};
     readonly Timer refresh=new Timer{Interval=3200};
     readonly Timer debounce=new Timer{Interval=270};
@@ -83,6 +83,7 @@ sealed class Hub : Form
         open=Make(T("打开聊天","Open chat"),OpenSelected);
         preview=Make(T("固定预览","Pin preview"),PinSelected);
         stage=Make(T("放入中转窗","Stage transfer"),Stage);
+        deliveries=Make(WorkMenu.Name("outbox"),()=>{if(Relay.Current!=null)Relay.Current.Work("outbox");});
         clear=Make(T("清除完成通知","Clear finished"),()=>{inbox.ClearFinished();LoadList();});
         stage.BackColor=Color.FromArgb(0,112,96);stage.ForeColor=Color.White;
         foreach(ShareKind k in Enum.GetValues(typeof(ShareKind))) mode.Items.Add(Handoff.Label(k));
@@ -126,7 +127,8 @@ sealed class Hub : Form
         title.SetBounds(D(57),D(9),D(165),D(44));
         status.SetBounds(D(224),D(13),w-D(243),D(37));
         for(int i=0;i<3;i++) tabs[i].SetBounds(m+i*D(109),D(62),D(104),D(34));
-        clear.SetBounds(w-m-D(150),D(62),D(150),D(34));
+        deliveries.SetBounds(m+D(327),D(62),Math.Min(D(116),Math.Max(D(78),w-2*m-D(464))),D(34));
+        clear.SetBounds(w-m-D(130),D(62),D(130),D(34));
         int y=page==2?D(152):D(110);
         int width=w-2*m;
         int first=Math.Max(D(120),width-D(438));
@@ -263,7 +265,7 @@ sealed class Hub : Form
                         if(entry.Warning!="") body=entry.Warning+" · "+(entry.Overlap.Count!=0?String.Join(", ",entry.Overlap):body);
                         var r=entry.Row;
                         results.Add(new Result{Row=r,Title=BubbleInfo.Clean(r.Title,128),Badge=entry.Badge,Category=entry.Category,
-                            Sub=body!=""?(r.Local?T("本机记录  ·  ","Local  ·  "):"")+body:r.Caption,Meta=entry.Elapsed,Description=r.Caption+(body!=""?"\r\n"+body:"")});
+                            Sub=body!=""?(r.Local?T("本机记录  ·  ","Local  ·  "):"")+body:r.Caption,Meta=entry.Elapsed,Description=r.Caption+"\r\n"+WorkRow.Reason(entry)+(body!="" && !entry.Waiting?"\r\n"+body:"")});
                     }
                 else
                 {

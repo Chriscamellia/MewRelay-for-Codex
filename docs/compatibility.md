@@ -31,7 +31,8 @@ Click the blue-green tray icon and open **General → Compatibility check**. Hov
 | Send now or Queue next · 直发与排队 | The arrow and Ctrl + Enter request immediate delivery. Queue next only applies to ordinary prompts. If the native editor offers only Queue, you can select Steer under Codex Settings → General → Follow-up behavior. 箭头和 Ctrl + Enter 直接发送。只有普通提示词可选「排到下轮」。如果原窗口只提供排队，可在 Codex「设置 → 常规 → 后续消息处理方式」选择「引导」。 |
 | Missing receipt · 送达未确认 | Check the original chat before retrying. Delayed confirmation keeps your draft. An explicit queue receipt allows a new draft while waiting. 回执迟到时保留草稿。已排队时可点「写新消息」。请先在原聊天核对是否已经收到。 |
 | Desktop questions · 原窗问答 | The desktop adapter handles a matching single question with a visible answer form. Use Codex for grouped desktop questions, ambiguous titles, hidden fields and permission requests. Turns hosted by MewRelay also support multiple questions. 原窗口单题须能匹配完整题目和选项。桌面端多题、同名歧义和权限请求请在 Codex 处理。喵传启动的任务支持多题提交。 |
-| Update blocked · 更新被阻止 | Empty the shelf and finish app-hosted turns. Close prompt editors. Only installed copies can upgrade in place. Check the public release page if metadata or SHA-256 verification fails. 先完成任务和中转，关闭编辑窗。免安装版从发布页更新。 |
+| Activation · 离线激活 | Open General → Offline activation. A new Windows profile needs a new file. Background sends require Pro and the optional build. 打开「通用设置 → 离线激活」。换 Windows 用户需重新签发。后台回复需 Pro 和选装版。 [Guide / 说明](activation.md) |
+| Update blocked · 更新被阻止 | Use Connections to cancel a damaged ticket. A staged installer waits for a manual start after you exit. Save drafts and finish app-hosted work first. Portable users download manually. The two editions check separate channels. 在「连接与更新」取消失效的待更新记录。确认准备后，保存草稿，等任务结束再完全退出并手动启动。免安装版手动下载，两版分开更新。 |
 | Link cannot open · 链接打不开 | Check the client’s deep-link handler and original access. If sharing is permitted, stage the text on the source account. 核对链接关联与原聊天权限，有权分享时可从原账号中转正文。 |
 | Drop was rejected or kept · 拖出后仍有中转条 | Check the destination first. Some rich editors hide their content from accessibility APIs. Retry only if the draft is missing. 先检查目标草稿。部分富文本输入框无法回读，成功后也可能保留中转条。 |
 | No countdown · 没有倒计时 | This is expected for private selection. Use **Link · 60s** only if you want the original desktop window to supply a share link. 默认接收选中文字。需要链接时再点「链接 60 秒」。 |
@@ -51,9 +52,9 @@ Optional **Legacy import** uses native Copy actions and can move the pointer. Ke
 
 ## Search, delivery and scope · 搜索与中转
 
-Quick search is bounded to keep the preview responsive. It shows at most 80 matches and scans a limited number of candidates per chat. For a large archive, narrow the search, use project filters or open the original chat. Local text transfers require readable messages. Cloud-only conversations must supply selected text or a link. Switching logins invalidates an open prompt editor.
+Quick results sample up to three messages per chat in All, or twelve with a message filter. Pro can verify all permitted chats or a single selection, 80 results per page. The scanner reports messages over 1,048,576 characters as skipped. It does not store a transcript index. Check the source before forwarding content.
 
-快速搜索最多显示 80 项，每条聊天只检查有限数量的候选消息。大记录可缩小关键词、使用项目筛选或回原聊天查看。本机正文需要可读的消息记录。只有云端数据时请主动拖入选区或分享链接。切换登录后原来的提示词编辑窗会关闭。
+快查「全部」每条聊天最多抽取 3 条消息，按消息类型搜索最多 12 条。Pro 可核对单条聊天或全部授权记录，每页 80 项，超过 1,048,576 字符的记录会提示未核对。不会另存全文索引。云端聊天可拖入选中文本。切号后请重新核对来源和接收聊天。
 
 ## Optional local events · 可选本机事件
 

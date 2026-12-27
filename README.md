@@ -8,13 +8,27 @@
 </p>
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="docs/i18n/zh-TW.md">繁體中文</a> · <a href="docs/i18n/ja.md">日本語</a> · <a href="docs/i18n/ru.md">Русский</a> · <a href="docs/i18n/id.md">Bahasa Indonesia</a> · <a href="docs/i18n/de.md">Deutsch</a> · <a href="docs/i18n/fr.md">Français</a> · <a href="docs/i18n/ko.md">한국어</a> · <a href="docs/i18n/ar.md">العربية</a></p>
 
-<p align="center"><a href="https://github.com/Chriscamellia/MewRelay-for-Codex/releases/latest"><strong>Standard v1.1.2</strong></a> · <a href="#upgrading-from-chatrelay">Upgrade from ChatRelay</a> · Desktop kittens · Inline replies · <a href="CHANGELOG.md">Release notes</a></p>
+**Move authorized local chats across accounts in two drags.** Stage a chat before switching or find it after switching. Dropping text creates a draft that you can review before sending.
 
-<p align="center"><a href="https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v1.2.3-background.1/MewRelay-Background-Setup-x64.exe"><strong>Optional download · Background replies v1.2.3</strong></a> · Send while minimized or viewing another chat · <a href="docs/background-replies.md#reply-in-the-background">Setup & privacy</a></p>
+| What you need | Windows x64 download | Access |
+| --- | --- | --- |
+| Preview chats, transfer text, watch tasks and reply with the target open | [Standard 1.3.0](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0) · [Portable ZIP](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v1.3.0/MewRelay-windows-x64.zip) | Recommended. Basic tools and fixes are free |
+| Reply while Codex is minimized or showing another chat | [Optional background 1.3.0](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1) | Separate pre-release installer. Background messaging requires Pro. Standard never switches automatically |
 
-<p align="center"><img src="docs/preview-en.png" width="740" alt="Preview of a second Codex chat with its latest file activity and navigation between turns"></p>
+**Try it first.** Click the tray icon and search for **Try a handoff**. Practice both drags, check the destination draft and choose a simulated answer. The demo uses fictional chats, requires no login and sends nothing.
 
-**Switch accounts. Keep the context.** MewRelay is an independent Windows utility for Codex and the ChatGPT desktop client. Preview a second conversation, answer questions in place and move permitted text between accounts. The companion runs alongside the desktop client.
+![20-second practice with two accounts, a reviewed draft and a simulated answer](docs/practice-en.gif)
+
+**New in 1.3**　The kitten shows pending and running counts together. Each source and destination pair keeps its own transfer progress. Search understands escaped text and Windows paths. Connections shows signal coverage and updates for your edition.
+
+**Offline Pro activation**　One license works in both editions for Attention, Outbox and draft recovery, handoff comparisons and undo, verified search, reading history, account-switch review, related files and tasks, and usage reminders. Background messaging additionally requires the optional build. Import a file issued for this Windows profile under **General → Offline activation**. If you already use the background build, review the change before upgrading. [Access and activation](docs/activation.md#english) · [Background setup](docs/background-replies.md#reply-in-the-background) · [Changelog](CHANGELOG.md)
+
+<details>
+<summary>See a hover preview</summary>
+
+<p align="center"><img src="docs/preview-en.png" width="740" alt="Hover preview of a fictional chat"></p>
+
+</details>
 
 ## One place to find the controls
 
@@ -50,9 +64,9 @@ Choose **Prompt** or **Answer** in a hover, pinned or kitten preview. The editor
 
 <p align="center"><img src="docs/prompt-en.png" width="360" alt="A local chat with separate Send now and Queue next controls"></p>
 
-**Standard v1.1.2**　An idle chat can start a new turn. For work already running in the desktop client, keep that chat open in one visible, non-minimized window. MewRelay checks the login, chat ID, title and question before using the matching native controls. If a draft conflicts, the controls are unavailable or Codex only offers Queue, the preview keeps your draft and explains why. Check unconfirmed delivery in the original chat before retrying. Confirm permissions in Codex.
+**Standard 1.3.0**　For a basic reply, keep the target visible in a single non-minimized Codex window. MewRelay rechecks the login, chat and current question. If only queuing is available, a draft is already present or delivery is unconfirmed, check the source. It never retries automatically. Handle approvals and input control in Codex.
 
-**Optional background edition**　To reply to A while reading B or with Codex minimized, [install the background edition](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.2.3-background.1). It updates MewRelay in place. Fully quit Codex, open **Codex (MewRelay)** and look for **Connected**. Standard update checks skip this version. [How to enable or turn it off](docs/background-replies.md#reply-in-the-background)
+**Optional background edition · Pro**　To respond to A while reading B or with Codex minimized, see [background setup](docs/background-replies.md#reply-in-the-background). It installs in place. Standard updates never download this edition.
 
 **Continuing after an account switch** requires a supported Windows Codex package. In **Control center → Privacy & accounts**, enable **Cross-account previews**. Optionally enable **Cross-account sending** to skip repeated confirmation when you press Send. This is off by default and resets when local previews are disabled. Reopen the preview after switching accounts. Codex can use the original history under the current login. Only use conversations you have permission to continue.
 
@@ -80,13 +94,15 @@ In **Desktop & alerts**, turn on **Desktop status**. Choose a kitten or the comp
 | Auto link | A local deep link with the chat title in compatible editors. Text-only inputs receive a Markdown link. Disable **Show chat titles in links** to drag the raw URL. Cloud or ambiguous sources offer selected text or a local match. |
 | Full text, Last turn or Last five turns | Visible local messages in Markdown. Raw tool output and attachments stay behind. |
 | Task brief | A local, rule-based handoff using early goals, recent decisions, checks, failed attempts, files and next steps. Review the extracted lines. |
-| New messages | Unconfirmed messages or edits since the last confirmed full transfer or delta. Cancelled drops and excerpts never advance the receipt. |
+| New messages | Progress is tracked per source and destination. Confirm an initial full transfer. Legacy checkpoints have no destination. Cancelled drops and excerpts leave progress unchanged. |
 | Changed files | Recorded filenames from the latest turn. |
 | Select | One message or several selected passages. Drag into any input accepting Unicode text, including compatible Claude, Gemini or DeepSeek composers. |
 
 The shelf holds up to 40 items in memory for 30 minutes each. Save favorites explicitly for later. MewRelay uses Windows user encryption for favorites, follow settings and delivery records. If a drop cannot be verified, check the destination before confirming delivery on the shelf. Review marks potential personal data and masks recognized secrets. Token counts and length presets are approximate.
 
 **Cloud chat without local history** — drag selected text into the shelf, or select it in the original window and click the [selected-text panel](docs/auto-share-en.png) if the client exposes it. Unloaded chat history is unavailable. For an existing shared URL, drag it in directly. **Link · 60s** is a manual fallback. Check the audience in the original Share dialog before copying. A personal share link may expose the snapshot to anyone who gets it. [Sharing guide](https://help.openai.com/en/articles/7925741-sharing-conversations-and-scheduled-tasks-in-chatgpt)
+
+**Upgrading from background 1.2.3?** Its updater points to the standard installer. To keep the linked shortcut, choose `MewRelay-Background-Setup-x64.exe` from the [optional release](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1). Finish tasks, save drafts and exit both Codex and MewRelay before installing.
 
 ## Upgrading from ChatRelay
 
@@ -98,7 +114,7 @@ The repository and downloads have new names. ChatRelay 0.x and 1.0.0 may miss th
 
 ## Updates and limits
 
-- Use **Check for updates**. The installed build offers a verified download, then asks before closing MewRelay and upgrading. Portable users get the release page. Public builds are unsigned. [Checksums](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/latest/download/SHA256SUMS.txt)
+- Installed 1.3 builds check their own release channel. After verification you can stage an update for the next manual launch or cancel in Connections. Save drafts and finish work before quitting. Portable builds open the release page. Public installers lack Windows code signing. [Check SHA-256](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0).
 - Requires Windows x64, .NET Framework 4.8 and compatible desktop data. The default path uses accessibility, local records and a cropped OCR fallback. Legacy import may move the pointer. Paste compatibility uses the clipboard. Optional live views show only already-open windows.
 - Local records can lag. Verify important results in Codex. Screenshots use fictional examples. The MIT license covers this project, including the original kitten assets.
 

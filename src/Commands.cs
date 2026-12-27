@@ -217,6 +217,7 @@ partial class Relay
             (AttentionBook.Muted()?T("现在已静音","Muted now"):T("到点隐藏提醒和小猫","Hides alerts and the kitten")):quietNote;
 
         AddSystemFeatures(set);
+        AddWorkFeatures(set);
         set.Load(Preferences.Text("TrayShortcuts",FeatureSet.Defaults));
         Features=set;
         Features.Changed=FeaturesEdited;

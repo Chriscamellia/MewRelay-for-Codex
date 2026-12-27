@@ -8,13 +8,27 @@
 </p>
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="docs/i18n/zh-TW.md">繁體中文</a> · <a href="docs/i18n/ja.md">日本語</a> · <a href="docs/i18n/ru.md">Русский</a> · <a href="docs/i18n/id.md">Bahasa Indonesia</a> · <a href="docs/i18n/de.md">Deutsch</a> · <a href="docs/i18n/fr.md">Français</a> · <a href="docs/i18n/ko.md">한국어</a> · <a href="docs/i18n/ar.md">العربية</a></p>
 
-<p align="center"><a href="https://github.com/Chriscamellia/MewRelay-for-Codex/releases/latest"><strong>普通版 v1.1.2</strong></a> · <a href="#从-chatrelay-升级">旧版升级办法</a> · 桌面小猫 · 气泡内直接回复 · <a href="CHANGELOG.md">更新记录</a></p>
+**两次拖动，把有权使用的本机聊天带到另一账号。** 先拖再换号，或换号后再找旧聊天。正文会放进目标草稿，是否发送由你决定。
 
-<p align="center"><a href="https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v1.2.3-background.1/MewRelay-Background-Setup-x64.exe"><strong>可选下载 · 后台回复版 v1.2.3</strong></a> · 最小化或切到其他聊天也能发送 · <a href="docs/background-replies.md#用气泡在后台回复">安装与隐私</a></p>
+| 你想做什么 | Windows x64 下载 | 使用条件 |
+| --- | --- | --- |
+| 预览、两次拖动、查看任务和前台回复 | [普通版 1.3.0](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0) · [免安装 ZIP](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v1.3.0/MewRelay-windows-x64.zip) | 默认推荐，基础工具与修复免费 |
+| 最小化 Codex 或查看其他聊天时回复 | [选装后台版 1.3.0](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1) | 独立预发布安装包，后台收发需 Pro，普通版不会自动切换 |
 
-<p align="center"><img src="docs/preview-zh.png" width="740" alt="悬停聊天预览，查看本轮操作、文件和历史消息"></p>
+**先试再用**　单击托盘图标，搜索「试一次中转」。用虚构聊天练习拖入、换号、拖出和选择回答，全程无需登录，也不会发送。
 
-**换账号，工作不断档。** MewRelay 是适用于 Windows 的独立小工具，贴在 Codex 和 ChatGPT 桌面窗口旁。你可以一边写当前对话，一边看其他任务、回复问题，或把几条聊天的正文一起带到新账号。
+![喵传 20 秒练习，从账号 A 到 B 的草稿，再模拟回答](docs/practice-zh.gif)
+
+**1.3 新功能**　小猫同时显示待答与运行数量，交接进度按来源和接收聊天分开记录。搜索能识别转义中文和完整路径。用「连接与更新」查看信号和准备下次升级。
+
+**Pro 离线激活**　两版共用一份授权，解锁待办处理、发送记录与草稿找回、交接对照与撤回、精查、阅读回顾、换号检查、关联任务和额度提醒。后台收发还需选装后台版。在「通用设置 → 离线激活」导入发布者为本 Windows 用户签发的文件。旧后台版用户升级前请先了解变化。[激活与功能边界](docs/activation.md#简体中文) · [后台版说明](docs/background-replies.md#用气泡在后台回复) · [更新记录](CHANGELOG.md)
+
+<details>
+<summary>查看真实预览样式</summary>
+
+<p align="center"><img src="docs/preview-zh.png" width="740" alt="虚构聊天的悬停预览"></p>
+
+</details>
 
 ## 单击打开管理台，右键用快捷项
 
@@ -50,9 +64,9 @@
 
 <p align="center"><img src="docs/prompt-zh.png" width="360" alt="跨账号发送气泡，绿色箭头直接发送，另有排到下轮按钮"></p>
 
-**普通版 v1.1.2**　空闲聊天可开始新一轮。对于 Codex 桌面端正在处理的聊天，请让对应页面在一个未最小化的窗口里打开。喵传会核对账号、聊天编号、标题和当前问题，再操作原窗口的发送控件。遇到草稿冲突、控件不可用或只有排队按钮时，气泡会保留内容并说明原因。收到「未确认」提示时请先检查原聊天，喵传不会自动重发。权限、键鼠控制等请求仍在原客户端处理。
+**普通版 1.3.0**　基础回复请让目标聊天在同一台电脑的一个未最小化 Codex 窗口里显示。发送前会重新核对账号、聊天和当前问题。只有排队按钮、原窗有草稿或送达未确认时，先检查原聊天。程序不会自动重发。权限和键鼠控制请在原客户端确认。
 
-**可选后台回复版**　要在查看 B 时直接回复 A，或把 Codex 最小化后继续答题，可以[单独安装后台版](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.2.3-background.1)。它会更新喵传。完全退出 Codex 后，打开 **Codex (MewRelay)**，看到「已连接」即可使用。普通版更新检查会跳过此版本。[启动与停用方法](docs/background-replies.md#用气泡在后台回复)
+**选装后台版 · Pro**　要在查看 B 时回复 A，或在最小化后继续答题，先[了解安装和退出方式](docs/background-replies.md#用气泡在后台回复)。选装版原位升级，普通版不会自动下载安装它。
 
 **换号后继续本机聊天**　打开「功能管理台 → 隐私与账号」，开启「跨账号预览」。需要经常从气泡回复时，再开启「跨账号直接发送」，以后点发送即可，无需每条确认。此项默认关闭，关闭跨账号预览时也会关闭。换号后重新打开气泡，发送使用当前登录，Codex 可能将原聊天历史用于模型请求。只继续你有权使用的记录。
 
@@ -80,13 +94,15 @@
 | 自动链接 | 本机聊天默认带标题拖出，支持富文本的输入框可显示为带名称的链接，纯文本输入框收到 Markdown 链接。需要原始地址可在「聊天中转」关闭「用聊天标题显示链接」。云端和来源不明确时，可选正文或手动匹配本机记录。 |
 | 完整正文、最近一轮、最近五轮 | 以 Markdown 中转本机可见消息，附件、原始命令输出不会自动带走。 |
 | 交接摘要 | 按本机规则整理最初目标、近期决定、测试、失败尝试、文件和下一步。发送前可自行检查。 |
-| 仅新增内容 | 仅带上自上次确认中转全文或增量后的新增、修改消息。取消拖动、截取片段不会推进进度。 |
+| 仅新增内容 | 按来源和接收聊天分别记录。首次带全文需确认，旧版未知目标记录不会自动沿用。中途取消和节选不推进进度。 |
 | 文件清单 | 取最近一轮成功变更的文件名。 |
 | 选片段 | 从预览里挑一句、代码或多条消息，拖进能接收纯文本的输入框，也适用于支持拖放的 Claude、Gemini、DeepSeek 等界面。 |
 
 暂存架在内存中最多放 40 项，每项保留 30 分钟。要长期保留，主动点「收藏」。收藏、关注和增量记录使用 Windows 当前用户加密。拖出后如果无法核实，请检查目标草稿，再到暂存架点「已送达」。检查工具会提示可能的邮箱、电话和私人路径，隐藏识别到的密钥。Token 估算和长度选项仅供参考。
 
 **云端聊天没有本机正文时**，可把选中的文字拖到暂存架，也可在原窗口选好后点[私密选文](docs/auto-share-zh.png)。后一种方式依赖客户端提供选区，不能读取没加载的历史。已有标准分享链接可直接拖入。「链接 60 秒」仅作手动备用，点开后请在原生「分享」里核对范围再复制。个人分享链接可能让所有拿到它的人看到快照。[官方分享说明](https://help.openai.com/en/articles/7925741-sharing-conversations-and-scheduled-tasks-in-chatgpt)
+
+**从后台版 1.2.3 升级**　旧版「检查更新」指向普通版。要保留后台入口，请在[选装发布页](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1)手动选 `MewRelay-Background-Setup-x64.exe`。等任务结束，保存草稿并完全退出 Codex 和喵传后再安装。
 
 ## 从 ChatRelay 升级
 
@@ -98,7 +114,7 @@
 
 ## 更新和使用范围
 
-- 安装版点「检查更新」，确认后下载并校验，安装前再确认一次。免安装版打开发布页。公开版没有 Windows 数字签名，可核对 [SHA-256](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/latest/download/SHA256SUMS.txt)。
+- 1.3 安装版只检查本渠道。确认下载和校验后，可选择下次手动启动时安装，或在「连接与更新」取消。保存草稿，等任务结束再退出。免安装版打开发布页。公开安装包没有 Windows 代码签名，可核对 [SHA-256](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0)。
 - 需要 Windows x64、.NET Framework 4.8 和兼容的桌面客户端。本地识别优先使用辅助功能和聊天记录，必要时只识别局部画面。「旧版菜单接收」可能移动指针，「拖不进去时自动粘贴」会使用剪贴板。「实景」仅适用于已打开的匹配窗口。
 - 本机记录可能延迟，重要状态请回到原聊天确认。截图使用虚构示例。项目代码和原创小猫资源以 MIT 许可证发布。
 

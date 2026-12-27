@@ -11,7 +11,7 @@ sealed class ShelfWindow : Surface
     readonly Label note,empty,size,privacy;
     readonly ComboBox budget;
     readonly RichTextBox preview;
-    readonly Button shelf,saved,all,up,down,remove,favorite,drag,mask,keep,confirm;
+    readonly Button shelf,saved,all,up,down,remove,favorite,drag,mask,keep,confirm,handoff;
     readonly Timer expiry=new Timer{Interval=10000};
     bool favorites,binding,moving;
     Point start;
@@ -57,6 +57,7 @@ sealed class ShelfWindow : Surface
         keep=ButtonFor(T("保留","Keep"),()=>ReviewChoice(false));
         note=LabelFor("");note.BackColor=BackColor;note.ForeColor=muted;note.Font=small;
         confirm=ButtonFor(T("已送达","Confirm"),Confirm);
+        handoff=ButtonFor(WorkMenu.Name("handoff")+" · Pro",OpenHandoff);
         Explain(confirm,T("仅在核对目标输入框后确认。会更新增量进度并从暂存架移除。","Confirm only after checking the target. This updates receipts and removes these drafts."));
         drag=ButtonFor(T("按住拖出","Drag out"));
         Primary(drag);
@@ -94,7 +95,9 @@ sealed class ShelfWindow : Surface
         Place(privacy,16,h-119,w-144,29);
         Place(mask,W-154,h-119,66,29);Place(keep,W-83,h-119,67,29);
         Place(note,16,h-89,w,25);
-        Place(confirm,16,h-57,100,41);Place(drag,confirm.Visible?124:16,h-57,w-(confirm.Visible?108:0),41);
+        Place(confirm,16,h-57,100,41);Place(handoff,16,h-57,135,41);
+        int gap=confirm.Visible?108:handoff.Visible?143:0;
+        Place(drag,16+gap,h-57,w-gap,41);
     }
 
     List<ShelfItem> Items {get{return list.SelectedItems.OfType<ShelfItem>().ToList();}}
@@ -224,6 +227,7 @@ sealed class ShelfWindow : Surface
     {
         if(IsDisposed) return;
         confirm.Visible=!favorites && Items.Count>0 && Items.All(i=>i.Pending);
+        handoff.Visible=!favorites && Items.Count==1 && !Items[0].Pending && Items[0].Draft.Source!=null;
         Arrange();
         list.Invalidate();
     }
@@ -255,10 +259,28 @@ sealed class ShelfWindow : Surface
         }
         catch(InvalidOperationException ex){note.Text=ex.Message;}
     }
+    void OpenHandoff()
+    {
+        if(!app.Ready || favorites || moving || Items.Count!=1)return;
+        var source=Items[0].Draft.Source;
+        if(source!=null)app.Work("handoff",source);
+    }
     void Confirm()
     {
         var selected=Items;
-        if(app.Ready && selected.Count>0 && selected.All(i=>i.Pending) && !app.Delivered(selected))
+        if(!app.Ready || selected.Count==0 || selected.Any(i=>!i.Pending))return;
+        var first=selected.FirstOrDefault(i=>i.Draft.Mark!=null);
+        ChatRef receiver=null;
+        if(first!=null)
+        {
+            try {using(var chooser=TargetPicker.Build(night,first.Draft.Source,app.MayReadLocal,true,first.Draft.Recipient))
+            {
+                if(chooser.ShowDialog(this)!=DialogResult.OK)return;
+                receiver=chooser.Chosen;
+                if(!Destination.Permitted(selected,receiver)){note.Text=Ux.L("接收方不一致，请分别核对","Different destinations. Check separately.","宛先ごとに確認してください。","대상별로 확인하세요.");return;}
+            }}catch{note.Text=Ui.T("来源已改变，请重选聊天","Source changed. Choose the chat again.");return;}
+        }
+        if(!app.Delivered(selected,receiver))
             note.Text=T("记录未写入，仍在暂存架中","Could not record delivery. Kept on shelf.");
     }
     void DragOverText(object sender,DragEventArgs e)

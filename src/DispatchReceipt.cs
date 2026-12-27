@@ -6,20 +6,27 @@ using System.Web.Script.Serialization;
 // so for a native click require a new, exact user item after our checkpoint.
 sealed class DispatchReceipt
 {
-    string chat="",owner="",client="",after="",expected="";
+    string chat="",owner="",client="",after="",expected="",turn="";
+    internal enum State { Waiting,Recorded,Failed,Paused,Limit }
+    // A transport ack is not a delivery receipt. Keep the original draft
+    // until history for this login and this chat contains its own client ID.
+    internal void ExpectTurn(string id) {turn=id??"";}
+    internal void StartWaiting() {started=DateTime.UtcNow;}
     DateTime started;
     bool question;
+    internal string Found {get;private set;}
     internal bool Desktop {get{return after!="";}}
     internal bool Delayed {get{return DateTime.UtcNow-started>TimeSpan.FromSeconds(8);}}
 #if RELAY_TESTS
     internal void SimulateDelay() {started=DateTime.UtcNow.AddSeconds(-11);}
 #endif
-    internal void Begin(ChatRef row,string clientId)
+    internal void Begin(ChatRef row,string clientId,string body="",bool answer=false)
     {
-        chat=row.Id;owner=row.Owner;client=clientId;
+        chat=row.Id;owner=row.Owner;client=clientId;Found="";
         started=DateTime.UtcNow;
-        after=expected="";
-        question=false;
+        after=turn="";
+        expected=body;
+        question=answer;
     }
     internal void BeginDesktop(ChatRef row,string text,bool answer)
     {
@@ -64,25 +71,69 @@ sealed class DispatchReceipt
         }
         catch {return false;}
     }
-    internal bool Observed()
+    // Search only new user rows after the send boundary. Do not assume that the
+    // first page contains this message, or that identical messages are unique.
+    string DesktopMatch(TipStore db)
     {
-        if(Preferences.Privacy || (client=="" && !Desktop) || chat=="") return false;
+        string found=null;
+        long skip=0;
+        const int page=32;
+        while(true)
+        {
+            var data=db.Query(@"SELECT turn_id,json_extract(item_json,'$.content[0].text') FROM thread_items
+                WHERE thread_id=? AND rollout_ordinal>CAST(? AS INTEGER) AND item_type='userMessage'
+                AND json_valid(item_json) AND json_array_length(item_json,'$.content')=1
+                AND json_extract(item_json,'$.content[0].type')='text'
+                ORDER BY rollout_ordinal,item_id LIMIT 32 OFFSET CAST(? AS INTEGER)",chat,after,skip.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            foreach(var item in data)
+            {
+                if(!Matches(expected,item[1],question))continue;
+                if(found!=null)return null;
+                found=item[0];
+            }
+            if(data.Count<page) return found;
+            if(Preferences.Privacy || ChatData.Owner()!=owner)return null;
+            skip+=data.Count;
+        }
+    }
+    internal bool Observed()
+    {return Inspect()!=State.Waiting;}
+
+    internal State Inspect()
+    {
+        if(Preferences.Privacy || (client=="" && !Desktop) || chat=="") return State.Waiting;
         try
         {
-            if(ChatData.Owner()!=owner) return false;
+            if(ChatData.Owner()!=owner) return State.Waiting;
             using(var db=new TipStore(ClientFiles.History))
             {
+                db.Query("BEGIN");
+                string found;
                 if(Desktop)
-                    return db.Query(@"SELECT json_extract(item_json,'$.content[0].text') FROM thread_items
-                        WHERE thread_id=? AND rollout_ordinal>CAST(? AS INTEGER) AND item_type='userMessage'
-                        AND json_valid(item_json) AND json_array_length(item_json,'$.content')=1
-                        AND json_extract(item_json,'$.content[0].type')='text'
-                        ORDER BY rollout_ordinal LIMIT 12",chat,after).Any(r=>Matches(expected,r[0],question));
-                return db.Query(@"SELECT 1 FROM thread_items WHERE thread_id=? AND item_type='userMessage'
-                    AND json_valid(item_json) AND coalesce(json_extract(item_json,'$.clientId'),
-                    json_extract(item_json,'$.clientUserMessageId'))=? LIMIT 1",chat,client).Count!=0;
+                {
+                    found=DesktopMatch(db);
+                    if(String.IsNullOrEmpty(found)) return State.Waiting;
+                }
+                else
+                {
+                    var rows=db.Query(@"SELECT turn_id, json_extract(item_json,'$.content[0].text')
+                        FROM thread_items WHERE thread_id=?1 AND item_type='userMessage'
+                        AND json_valid(item_json)
+                        AND (json_extract(item_json,'$.clientId')=?2 OR json_extract(item_json,'$.clientUserMessageId')=?2)
+                        ORDER BY rollout_ordinal DESC LIMIT 2",chat,client);
+                    if(rows.Count!=1 || (turn!="" && rows[0][0]!=turn) ||
+                        (expected!="" && !Matches(expected,rows[0][1],question))) return State.Waiting;
+                    found=rows[0][0];
+                }
+                var status=db.Query("SELECT status FROM thread_turns WHERE thread_id=? AND turn_id=? LIMIT 1",chat,found);
+                if(status.Count==0 || Preferences.Privacy || ChatData.Owner()!=owner) return State.Waiting;
+                Found=found;
+                if(TurnEvidence.Paused(status[0][0])) return State.Paused;
+                if(status[0][0]=="failed")
+                    return TurnEvidence.LimitReached(db,chat,found)?State.Limit:State.Failed;
+                return State.Recorded;
             }
         }
-        catch {return false;}
+        catch {return State.Waiting;}
     }
 }

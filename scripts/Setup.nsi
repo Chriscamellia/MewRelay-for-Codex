@@ -2,15 +2,15 @@ Unicode true
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
-BrandingText "MewRelay for Codex 1.1.2"
+BrandingText "MewRelay for Codex 1.3.0"
 Name "MewRelay for Codex"
 OutFile "..\dist\MewRelay-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\MewRelay"
-VIProductVersion "1.1.2.0"
+VIProductVersion "1.3.0.0"
 VIAddVersionKey "ProductName" "MewRelay for Codex"
-VIAddVersionKey "ProductVersion" "1.1.2"
+VIAddVersionKey "ProductVersion" "1.3.0"
 VIAddVersionKey "FileDescription" "MewRelay for Codex · Windows x64"
-VIAddVersionKey "FileVersion" "1.1.2"
+VIAddVersionKey "FileVersion" "1.3.0"
 VIAddVersionKey "LegalCopyright" "2026 MewRelay contributors"
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
@@ -46,8 +46,8 @@ VIAddVersionKey "LegalCopyright" "2026 MewRelay contributors"
 
 LangString WelcomeTitle ${LANG_ENGLISH} "MewRelay for Codex"
 LangString WelcomeTitle ${LANG_SIMPCHINESE} "安装 MewRelay for Codex · 喵传"
-LangString WelcomeCopy ${LANG_ENGLISH} "Preview conversations in the sidebar of the Windows Codex desktop app. Drag a chat to hand off a link or its Markdown text.$\r$\n$\r$\nThis companion runs separately and reads local history. It leaves the desktop app and its databases unchanged.$\r$\n$\r$\nInstalled for your Windows account only."
-LangString WelcomeCopy ${LANG_SIMPCHINESE} "在 Windows 版 Codex 或 ChatGPT 左侧预览聊天，用两次拖动中转链接或 Markdown 正文。$\r$\n$\r$\n中转窗独立运行，只读本机记录，不改客户端或聊天数据库。$\r$\n$\r$\n仅安装到当前 Windows 用户，无需管理员权限。"
+LangString WelcomeCopy ${LANG_ENGLISH} "Preview chats and drag links or Markdown for free. Advanced tools require an offline Pro license. This edition has no background replies.$\r$\n$\r$\nThis companion runs separately and reads local history. It leaves the desktop app and its databases unchanged.$\r$\n$\r$\nInstalled for your Windows account only."
+LangString WelcomeCopy ${LANG_SIMPCHINESE} "免费预览聊天、拖动中转链接或 Markdown 正文。高级工具需离线激活 Pro。普通版不含后台收发。$\r$\n$\r$\n中转窗独立运行，只读本机记录，不改客户端或聊天数据库。$\r$\n$\r$\n仅安装到当前 Windows 用户，无需管理员权限。"
 LangString ReadyTitle ${LANG_ENGLISH} "Ready to preview chats"
 LangString ReadyTitle ${LANG_SIMPCHINESE} "可以开始预览聊天了"
 LangString ReadyCopy ${LANG_ENGLISH} "Hover a chat title, then move into the bubble to scroll.$\r$\n$\r$\nTo change accounts, drag right, choose Markdown and wait. Switch accounts and drag into the composer. Review before sending. Links keep the original access rules.$\r$\n$\r$\nClick the tray icon for the control center. Right-click for shortcuts."
@@ -77,9 +77,9 @@ LangString DesktopHelp ${LANG_SIMPCHINESE} "只放置带玻璃图标的快捷方
 LangString WelcomeTitle ${LANG_TRADCHINESE} "安裝 MewRelay 聊天中轉窗"
 LangString WelcomeTitle ${LANG_JAPANESE} "MewRelay をインストール"
 LangString WelcomeTitle ${LANG_KOREAN} "MewRelay 설치"
-LangString WelcomeCopy ${LANG_TRADCHINESE} "適用於 Windows 版 Codex 或 ChatGPT。懸停預覽進度，拖曳傳遞連結或 Markdown。只讀本機記錄，不會修改聊天資料庫。僅安裝到目前使用者。"
-LangString WelcomeCopy ${LANG_JAPANESE} "Windows 版 Codex または ChatGPT のチャットをプレビューし、リンクや Markdown をドラッグで渡せます。ローカル履歴は読み取り専用です。現在の Windows ユーザーだけにインストールします。"
-LangString WelcomeCopy ${LANG_KOREAN} "Windows용 Codex 또는 ChatGPT에서 대화를 미리 보고 링크 또는 Markdown을 드래그하세요. 로컬 기록은 읽기 전용입니다. 현재 Windows 사용자에게만 설치합니다."
+LangString WelcomeCopy ${LANG_TRADCHINESE} "免費預覽聊天，拖曳傳遞連結或 Markdown。進階工具需離線啟用 Pro。一般版不含背景收發。只讀本機記錄，不改聊天資料庫。僅安裝至目前使用者。"
+LangString WelcomeCopy ${LANG_JAPANESE} "プレビューとリンクや Markdown のドラッグは無料です。高度な機能にはオフラインの Pro 認証が必要です。通常版にバックグラウンド返信はありません。ローカル履歴は読み取り専用で、現在のユーザーだけにインストールします。"
+LangString WelcomeCopy ${LANG_KOREAN} "미리 보기와 링크 또는 Markdown 끌기는 무료입니다. 고급 기능은 오프라인 Pro 인증이 필요합니다. 일반 버전은 백그라운드 답장을 지원하지 않습니다. 로컬 기록은 읽기 전용이며 현재 사용자에게만 설치합니다."
 LangString ReadyTitle ${LANG_TRADCHINESE} "現在可以預覽聊天了"
 LangString ReadyTitle ${LANG_JAPANESE} "プレビューの準備ができました"
 LangString ReadyTitle ${LANG_KOREAN} "대화 미리 보기 준비 완료"
@@ -222,6 +222,13 @@ Var Retries
     ${EndIf}
     StrCpy $Retries 75
     retry:
+    System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\MewRelay.LinkedDesktop.v1") p.r0'
+    ${If} $0 != 0
+        System::Call 'kernel32::CloseHandle(p r0)'
+        MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(CloseFirst)" /SD IDCANCEL IDRETRY retry
+        SetErrorLevel 4
+        Abort
+    ${EndIf}
     System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\ChatRelay.SingleInstance.v1") p.r0'
     ${If} $0 != 0
         System::Call 'kernel32::CloseHandle(p r0)'
@@ -237,8 +244,50 @@ Var Retries
     ${EndIf}
 !macroend
 
+; Check the entire existing payload before replacing any file. A previous
+; process or scanner can keep a file locked just after the mutex closes.
+; OPEN_EXISTING never truncates it. Never follow a payload reparse point.
+!macro CheckPayload Name
+    StrCpy $6 "$INSTDIR\${Name}"
+    System::Call 'kernel32::GetFileAttributesW(w r6) i.r5'
+    ${If} $5 != -1
+        IntOp $5 $5 & 0x410
+        ${If} $5 != 0
+            SetErrorLevel 3
+            Abort
+        ${EndIf}
+        System::Call 'kernel32::CreateFileW(w r6, i 0x40000000, i 7, p 0, i 3, i 0x200000, p 0) p.r5'
+        ${If} $5 == -1
+            Goto payload_locked
+        ${EndIf}
+        System::Call 'kernel32::CloseHandle(p r5)'
+    ${EndIf}
+!macroend
+
+Function CheckFiles
+    reset_payload:
+    StrCpy $Retries 10
+    check_payload:
+    !insertmacro CheckPayload "MewRelay.exe"
+    !insertmacro CheckPayload "Uninstall.exe"
+    !insertmacro CheckPayload "LICENSE"
+    !insertmacro CheckPayload "QUICKSTART.txt"
+    ClearErrors
+    Return
+    payload_locked:
+    IntOp $Retries $Retries - 1
+    ${If} $Retries > 0
+        Sleep 120
+        Goto check_payload
+    ${EndIf}
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(CloseFirst)" /SD IDCANCEL IDRETRY reset_payload
+    SetErrorLevel 4
+    Abort
+FunctionEnd
+
 Section "$(CoreTitle)" SecCore
     SectionIn RO
+    Call CheckFiles
     SetOutPath "$INSTDIR"
     File "..\build\MewRelay.exe"
     File "..\LICENSE"
@@ -246,7 +295,7 @@ Section "$(CoreTitle)" SecCore
     WriteUninstaller "$INSTDIR\Uninstall.exe"
     CreateShortcut "$SMPROGRAMS\MewRelay for Codex.lnk" "$INSTDIR\MewRelay.exe"
     WriteRegStr HKCU "${APPKEY}" "DisplayName" "MewRelay for Codex"
-    WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "1.1.2"
+    WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "1.3.0"
     WriteRegStr HKCU "${APPKEY}" "Publisher" "MewRelay contributors"
     WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "$INSTDIR\MewRelay.exe"
@@ -279,6 +328,16 @@ Section -Options
     ${EndIf}
     ${If} $AutoUpgrade == "1"
         IfErrors upgrade_error
+        ${GetParameters} $2
+        ClearErrors
+        ${GetOptions} $2 "/DEFEROPEN=" $3
+        ${IfNot} ${Errors}
+        ${AndIf} $3 == "1"
+            Exec '"$INSTDIR\MewRelay.exe" --controls --updated=$EXEFILE'
+            IfErrors upgrade_error
+            Goto upgrade_done
+        ${EndIf}
+        ClearErrors
         Exec '"$INSTDIR\MewRelay.exe" --updated=$EXEFILE'
         IfErrors upgrade_error
         Goto upgrade_done

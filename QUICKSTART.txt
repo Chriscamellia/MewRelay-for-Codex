@@ -1,5 +1,14 @@
-﻿MewRelay for Codex   ·   Windows x64   ·   1.1.2
+﻿MewRelay for Codex   ·   Windows x64   ·   1.3.0
 English / 简体中文 / 繁體中文 / 日本語 / 한국어
+
+Basic tools and fixes are free. In 1.3, advanced tools and optional background messaging require Pro.
+Click the tray icon. Try a handoff uses fictional chats and never sends. For Pro, import your signed file under General > Offline activation.
+The same Windows profile can switch Codex accounts without reactivation. Keep the device code private.
+With an update staged, save drafts and exit when ready. The next manual launch can install it. Cancel it in Connections.
+
+两版基础功能和修复免费。1.3 的高级功能和选装版后台收发需要 Pro。点托盘图标搜「试一次中转」可免登录练习。
+打开「通用设置 → 离线激活」，导入本 Windows 用户的签名授权。切换 Codex 账号不用重新激活。请勿公开设备码。
+「连接与更新」可取消已准备的安装包。保留草稿、等任务结束后退出，下次手动启动时更新。
 
 Moving from ChatRelay? Finish transfers and save drafts before quitting the old tray app.
 Run MewRelay-Setup-x64.exe without uninstalling. Settings and encrypted favorites stay in your profile.
@@ -21,7 +30,7 @@ Switch accounts. Keep the context.
 6. Desktop status starts off. Choose a kitten or strip in Desktop & alerts. Enable Show tasks on click, switch apps and select a title to preview it.
    Show new tasks briefly reveals the list. Enable Ctrl + Alt + Space in General for quick search. Use Privacy mode before screen sharing.
 7. Shelf items expire after 30 minutes. Explicit favorites stay encrypted for this Windows user.
-   Legacy import and paste compatibility can use the clipboard. Check for updates verifies GitHub checksums before installation.
+   Legacy import and paste compatibility can use the clipboard. Check for updates checks the file hashes before staging.
 
 从 ChatRelay 升级时先完成中转、保存草稿，从托盘退出旧版。
 直接运行 MewRelay-Setup-x64.exe，无需先卸载。设置和加密收藏继续沿用。
@@ -42,21 +51,24 @@ Switch accounts. Keep the context.
 6. 桌面提醒默认关闭。在「小猫与提醒」选小猫或状态条，打开「点击小猫查看运行任务」。切到其他软件后点任务预览。
    还可以开启「有新任务时展开列表」。在「通用设置」可打开快速搜索快捷键 Ctrl + Alt + 空格。
 7. 暂存架每项保留 30 分钟，收藏由当前 Windows 用户加密保存。共享屏幕前建议开隐私模式。
-   旧版接收和兼容粘贴会使用剪贴板。检查更新会先核对 GitHub 校验值，安装前再次确认。
+   旧版接收和兼容粘贴会使用剪贴板。准备更新前会核对 GitHub 校验值并征求确认。
 
 繁體中文
+1.3 基本功能和修正免費。進階工具與選裝版背景收發需 Pro。從「一般設定」匯入為目前 Windows 使用者簽發的離線授權。切換 Codex 帳號不必重新啟用。
 從 ChatRelay 升級時，先儲存草稿並結束舊版，再執行新安裝程式。按一下系統匣圖示開啟管理台，按右鍵使用快捷項目。
 有權使用的本機聊天可先拖入 MD 再換帳號，也可以換好帳號後開啟其他帳號的本機預覽，再從快速搜尋拖出。
 雲端聊天優先拖曳選取的文字。分享連結接收須手動開啟。送出或 Ctrl + Enter 會真的將回覆提交給 Codex。
 排隊不代表已執行。權限請回原視窗核對。暫存架每項保留 30 分鐘。
 
 日本語
+1.3 の基本機能と不具合修正は無料です。高度な機能とオプション版のバックグラウンド送受信には Pro が必要です。設定から現在の Windows ユーザー用のライセンスを読み込めます。Codex のアカウント切り替え後も有効です。
 ChatRelay の下書きを保存し、旧版を終了してから新しいインストーラーを実行します。トレイのアイコンをクリックすると設定、右クリックでショートカットを開けます。
 許可されたローカル履歴は、切り替え前に MD へドラッグするか、切り替え後に別アカウントのローカル表示を有効にして検索できます。
 クラウドでは選択した文章を渡せます。共有リンクの受信は手動です。送信または Ctrl + Enter で実際に Codex に送ります。
 キューへの登録後は元のチャットで実行状況を確認してください。権限の確認も元の画面で行います。棚の保存期間は 30 分です。
 
 한국어
+1.3의 기본 기능과 오류 수정은 무료입니다. 고급 기능과 선택 버전의 백그라운드 송수신에는 Pro가 필요합니다. 설정에서 현재 Windows 사용자용 오프라인 인증 파일을 가져오세요. Codex 계정을 변경해도 인증은 유지됩니다.
 ChatRelay 초안을 저장하고 기존 앱을 종료한 뒤 새 설치 프로그램을 실행하세요. 트레이 아이콘을 클릭하면 설정, 오른쪽 클릭하면 바로가기가 열립니다.
 허용된 로컬 대화는 계정을 바꾸기 전에 MD로 끌거나, 바꾼 후 다른 계정의 로컬 미리보기를 켜고 검색해서 끌 수 있습니다.
 클라우드에서는 선택한 텍스트를 옮길 수 있습니다. 공유 링크 수신은 수동입니다. 전송 또는 Ctrl + Enter를 누르면 Codex에 실제 제출됩니다.

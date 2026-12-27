@@ -111,7 +111,11 @@ sealed class BubbleInfo
     public string ChatId = "",
         OwnerKey = "",
         SceneTitle = "";
+    internal string JumpTurn="";
+    internal float JumpOffset;
     public bool SharedTitle;
+    internal int MatchCount;
+    internal string SwitchQuery="";
     public MiniHistory History;
     public ChatRef Reference {get;set;}
     public string Title = "",
@@ -350,6 +354,8 @@ static class ChatData
             matches = records.Where(r => r[0] == exactId).ToList();
         if (matches.Count == 0)
             return null;
+        if (!allowLocal || owner.Length != 64) matches=matches.Where(r=>Belongs(r,owner)).ToList();
+        if(matches.Count==0 || owner.Length!=64)return null;
         bool repeated = matches.Count > 1;
         var info = new BubbleInfo
         {
@@ -362,12 +368,15 @@ static class ChatData
         {
             if (!manual)
                 return null;
+            info.SwitchQuery=raw.Trim().TrimEnd('…','.').TrimEnd();
+            info.MatchCount=matches.Count;
             if (matches.Select(r => Normalize(r[1])).Distinct().Count() != 1)
+            {
+                info.OwnerKey=owner;
+                info.Text=Ux.L("标题被截断。点此选择聊天，核对项目、日期和编号。","Title cropped. Click to choose by project, date and ID.","クリックしてプロジェクト・日付・IDで選択","클릭해 프로젝트, 날짜, ID로 선택하세요.");
                 return info;
-            if (!allowLocal || owner.Length != 64)
-                matches = matches.Where(r => Belongs(r, owner)).ToList();
-            if (matches.Count == 0)
-                return null;
+            }
+
         }
         var row = matches[0];
         bool local = !Belongs(row, owner);

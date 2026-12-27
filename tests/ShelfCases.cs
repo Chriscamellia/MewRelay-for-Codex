@@ -37,28 +37,36 @@ static partial class Suite
             Equal(RelayDraft.Read(after,ShareKind.Link,true).Text,original.Link);
             Expect(!Catalog.Valid(after,false),"other-account lookups require opt-in");
             Equal(Library.Source(original),Library.Source(after));
-            var delta=RelayDraft.Read(after,ShareKind.Delta,true);
+            var recipient=Catalog.List(true,ChatData.Owner()).Single(r=>r.Id==p.OtherId);
+            bool needRecipient=false;
+            try {RelayDraft.Read(after,ShareKind.Delta,true);} catch(InvalidOperationException){needRecipient=true;}
+            Expect(needRecipient && !shelf.Confirm(new[]{first}),"no implicit destination");
+            var delta=RelayDraft.Read(after,ShareKind.Markdown,true,recipient);
             Equal(delta.Text,a.Text);
             Expect(!Library.Seen(a.Mark.Key).Any(),"reading a delta never acknowledges it");
             shelf.Revoke();
             Expect(!shelf.Has(second) && shelf.Has(first) && shelf.Has(third),"revoked cross-workspace origin removed");
-            Expect(shelf.Confirm(new[]{first}) && !shelf.Has(first) && shelf.Count==1,"only verified transfers are consumed");
+            Expect(shelf.Confirm(new[]{first},recipient) && !shelf.Has(first) && shelf.Count==1,"only verified transfers are consumed");
             bool empty=false;
-            try {RelayDraft.Read(after,ShareKind.Delta,true);}
+            try {RelayDraft.Read(after,ShareKind.Delta,true,recipient);}
             catch(InvalidOperationException ex){empty=ex.Message.Contains("No new");}
             Expect(empty,"no duplicate messages after confirmed transfer");
             p.Item("agentMessage",82,"{\"text\":\"New part only\"}",p.Now);
-            delta=RelayDraft.Read(after,ShareKind.Delta,true);
+            delta=RelayDraft.Read(after,ShareKind.Delta,true,recipient);
             Expect(delta.Text.Contains("New part only") && !delta.Text.Contains("question 11"),"only new messages");
             p.Item("agentMessage",83,"{\"text\":\"Arrived while dragging\"}",p.Now);
             Expect(Library.Confirm(new[]{delta.Mark}),"saved handoff receipt");
             Library.Reload();
-            var during=RelayDraft.Read(after,ShareKind.Delta,true);
+            var during=RelayDraft.Read(after,ShareKind.Delta,true,recipient);
             Expect(!during.Text.Contains("New part only") && during.Text.Contains("Arrived while dragging"),
                 "cannot acknowledge newly arrived text");
             p.Execute(Profile.History,"UPDATE thread_items SET item_json='{\"text\":\"Edited part\"}' WHERE item_id='item82'");
-            Expect(RelayDraft.Read(after,ShareKind.Delta,true).Text.Contains("Edited part"),"same-id edits are visible");
-            Expect(Library.ClearMarks() && !Library.Seen(a.Mark.Key).Any(),"receipt reset");
+            Expect(RelayDraft.Read(after,ShareKind.Delta,true,recipient).Text.Contains("Edited part"),"same-id edits are visible");
+            var peer=new ChatRef{Id=Guid.NewGuid().ToString(),Workspace=recipient.Workspace,Title=recipient.Title};
+            string pair=Destination.Key(after,recipient);
+            Expect(pair!="" && pair!=Destination.Key(after,peer) && !Library.Seen(Destination.Key(after,peer)).Any(),"different recipients never share progress");
+            Expect(Library.Undo(pair) && RelayDraft.Read(after,ShareKind.Delta,true,recipient).Text.Contains("Edited part") && !Library.Undo(pair),"undo restores the previous checkpoint once");
+            Expect(Library.ClearMarks() && !Library.Seen(pair).Any(),"receipt reset");
             Expect(!shelf.Expire(now.AddMinutes(29)) && shelf.Expire(now.AddMinutes(30)) && shelf.Count==0,"30-minute expiry");
             Expect(Library.Save("Design","Readable clip marker") && Library.Save("Design","Readable clip marker"),"save favorite");
             Library.Reload();

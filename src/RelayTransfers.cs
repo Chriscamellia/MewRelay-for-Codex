@@ -48,7 +48,8 @@ static class Preferences
         try {Registry.SetValue(ClientFiles.Settings,name,value,RegistryValueKind.DWord);} catch {}
 #endif
     }
-    public static bool Privacy = Flag("Privacy");
+    static volatile bool privacy=Flag("Privacy");
+    public static bool Privacy {get{return privacy || ScreenGuard.Locked;} set{privacy=value;}}
 }
 
 partial class Relay
@@ -220,8 +221,21 @@ partial class Relay
                 selected=await Task.Run(()=>Catalog.List(true,SessionOwner())
                     .SingleOrDefault(r=>r.Id==original.Id && r.Workspace==original.Workspace));
             }
-            var draft=await Task.Run(()=>RelayDraft.Read(selected,mode,permit));
-            if(generation!=revision || IsDisposed || (selected.Local && !PermitLocal)) return;
+            ChatRef target=null;
+            if(mode==ShareKind.Delta)
+            {
+                if(selected==null || !Catalog.Valid(selected,permit))throw new InvalidOperationException(Ui.T("来源已改变，请重选聊天","Source changed. Choose the chat again."));
+                var suggested=await Task.Run(()=>Destination.Current(permit));
+                if(generation!=revision || IsDisposed || Preferences.Privacy)return;
+                using(var pick=TargetPicker.Build(Dark,selected,permit,false,suggested))
+                {
+                    if(pick.ShowDialog()!=DialogResult.OK || pick.Chosen==null){Hint(Ux.L("已取消，进度未变","Cancelled. Progress kept.","中止。進捗は変更なし","취소됨. 진행 유지"));return;}
+                    if(pick.Source!=selected)replacing=null;
+                    selected=pick.Source;target=pick.Chosen;mode=pick.Kind;
+                }
+            }
+            var draft=await Task.Run(()=>RelayDraft.Read(selected,mode,permit,target));
+            if(generation!=revision || IsDisposed || Preferences.Privacy || (draft.Restricted && !PermitLocal) || selected.Owner!=SessionOwner()) return;
             StageDraft(draft,replacing);
         }
         catch(InvalidOperationException e)

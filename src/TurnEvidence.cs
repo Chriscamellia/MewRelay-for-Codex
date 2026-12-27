@@ -36,6 +36,25 @@ static class TurnEvidence
                 RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
     }
 
+    // Use the exact recorded turn. A later prompt belongs to a different receipt.
+    internal static TaskEntry Inspect(TipStore db,ChatRef source,string turn)
+    {
+        if(source==null || String.IsNullOrEmpty(turn))return null;
+        var parts=db.Query("SELECT status,started_at FROM thread_turns WHERE thread_id=? AND turn_id=? LIMIT 2",source.Id,turn);
+        if(parts.Count!=1)return null;
+        var row=new ChatRef{Id=source.Id,Title=source.Title,Owner=source.Owner,Workspace=source.Workspace,Local=source.Local,
+            State=parts[0][0],Started=parts[0][1],Turn=turn};
+        var entry=new TaskEntry{Row=row};
+        if(row.State=="completed")Finish(db,entry);
+        if(row.State=="inProgress")
+        {
+            entry.SecondsQuiet=TaskIndex.Age(db,row,DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+            entry.Stale=entry.SecondsQuiet<0 || entry.SecondsQuiet>TaskIndex.IdleLimit;
+            entry.Pending=ChatData.Pending(db,new[]{row.Id,row.Title},turn);
+            if(entry.Pending!=null)entry.Pending.OwnerKey=row.Owner;
+        }
+        return entry;
+    }
     internal static void Finish(TipStore db,TaskEntry entry)
     {
         var row=entry.Row;

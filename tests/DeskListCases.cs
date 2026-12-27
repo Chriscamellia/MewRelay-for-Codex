@@ -74,7 +74,7 @@ static partial class Suite
                 "UPDATE thread_items SET started_at_ms=1000,created_at_ms=1000,completed_at_ms=1000 WHERE thread_id='old'");
             p.Execute(Profile.Index,"UPDATE threads SET updated_at="+(p.Now/1000)+" WHERE id='old'");
             var all=TaskIndex.Read(owner,false,true);
-            Expect(all.Single(t=>t.Row.Id=="old").Category=="paused","reopening an abandoned turn cannot make it run");
+            Expect(all.Single(t=>t.Row.Id=="old").Category=="unknown","reopening an abandoned turn cannot make it run");
             p.Execute(Profile.History,"UPDATE thread_items SET completed_at_ms="+p.Now+" WHERE thread_id='old'");
             all=TaskIndex.Read(owner,false,true);
             Expect(all.Single(t=>t.Row.Id=="old").Running,"last item, not total duration, keeps a long job live");

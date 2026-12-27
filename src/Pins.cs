@@ -24,18 +24,24 @@ sealed class PinBoard : IDisposable
         timer.Tick+=Tick;
     }
 
+    internal TipCard Find(BubbleInfo message) {return list.FirstOrDefault(c=>c.Matches(message));}
+
     public void Add(BubbleInfo message)
     {
         if(message==null || message.History==null || message.History.Turns.Count==0 ||
             Preferences.Privacy || message.OwnerKey!=ChatData.Owner()) return;
         var old=list.FirstOrDefault(c=>c.Matches(message));
-        if(old!=null) {old.Present(old.Location);return;}
+        if(old!=null) {
+            if(!message.SharedTitle) old.ResolveDuplicate(message);
+            if(message.JumpTurn!="" && !old.Editing && !old.Handling)old.SeekFrom(message);
+            old.Present(old.Location);return;
+        }
         var work=Screen.FromPoint(Cursor.Position).WorkingArea;
         float dpi=Math.Max(.8f,Native.GetDpiForWindow(Native.GetForegroundWindow())/96f);
         float zoom=Math.Min(dpi*.91f,Math.Min((work.Width-12)/472f,(work.Height-12)/410f));
         var copy=new BubbleInfo{Title=message.Title,State=message.State,Text=message.Text,
             Source=message.Source,OwnerKey=message.OwnerKey,ChatId=message.ChatId,
-            SceneTitle=message.SceneTitle,SharedTitle=message.SharedTitle,History=message.History};
+            JumpTurn=message.JumpTurn,JumpOffset=message.JumpOffset,Reference=message.Reference,SceneTitle=message.SceneTitle,SharedTitle=message.SharedTitle,MatchCount=message.MatchCount,SwitchQuery=message.SwitchQuery,History=message.History};
         var source=Catalog.List(allowLocal(),message.OwnerKey).SingleOrDefault(r=>r.Id==message.ChatId);
         if(source==null) return;
         var c2=new TipCard{Pinned=true,DeskTarget=source};
@@ -126,6 +132,17 @@ sealed class PinBoard : IDisposable
 
 sealed partial class TipCard
 {
+    internal void ResolveDuplicate(BubbleInfo other)
+    {
+        if(info!=null && Matches(other) && !other.SharedTitle && other.Reference!=null){info.SharedTitle=false;info.Source=other.Source;info.Title=other.Title;info.Reference=other.Reference;}
+    }
+    internal void SeekFrom(BubbleInfo other)
+    {
+        if(info==null || !Matches(other) || other.History==null || Editing || Preferences.Privacy)return;
+        int i=other.History.Turns.FindIndex(r=>r.Id==other.JumpTurn);
+        if(i<0)return;
+        serial++; reading=false;info.History=other.History;LayoutStory();Go(jumps[i]+Math.Max(0,other.JumpOffset));Viewed();Invalidate();
+    }
     internal bool Pinned;
     internal Action<BubbleInfo> PinAction;
     internal string Scope {get{return info==null?"":info.OwnerKey;}}
@@ -143,7 +160,7 @@ sealed partial class TipCard
         if(!Pinned || e.Button!=MouseButtons.Left || ShowingScene) return false;
         var p=Logical(e.Location);
         resizingPin=Grip(p);
-        movingPin=p.Y<TopBar && p.X<MiniWidth-42 && (ListAction==null || p.X>=58);
+        movingPin=p.Y<TopBar && p.X<MiniWidth-42 && Target(e.Location)!=15 && Target(e.Location)!=16 && (ListAction==null || p.X>=58);
         if(!movingPin && !resizingPin) return false;
         pointerDown=PointToScreen(e.Location);
         ignoreClick=true;

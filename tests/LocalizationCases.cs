@@ -29,6 +29,34 @@ static partial class Suite
         }
     }
 
+    static void InlineTranslations(string folder)
+    {
+        int checkedCalls=0;
+        foreach(string path in Directory.GetFiles(folder,"*.cs"))
+        {
+            var t=SourceToken.Matches(File.ReadAllText(path)).Cast<Match>().Select(m=>m.Value)
+                .Where(v=>!v.StartsWith("//") && !v.StartsWith("/*")).ToArray();
+            for(int i=0;i+9<t.Length;i++)
+            {
+                if(t[i]!="L" || t[i+1]!="(" || t[i+3]!="," || t[i+5]!="," || t[i+7]!="," || t[i+9]!=")")continue;
+                var line=new[]{t[i+2],t[i+4],t[i+6],t[i+8]};
+                if(line.Any(s=>s[0]!='"'))continue;
+                string placeholders=null;
+                foreach(string literal in line)
+                {
+                    var text=Regex.Unescape(literal.Substring(1,literal.Length-2));
+                    var keys=String.Join(" ",Regex.Matches(text,@"\{\d+[^}]*\}").Cast<Match>().Select(m=>m.Value).OrderBy(k=>k));
+                    if(String.IsNullOrWhiteSpace(text) || placeholders!=null && keys!=placeholders)
+                        throw new InvalidDataException("Missing language or placeholder: "+Path.GetFileName(path)+" "+line[1]);
+                    placeholders=keys;
+                }
+                checkedCalls++;
+            }
+        }
+        Expect(checkedCalls>=100,"inline labels were scanned");
+        Console.WriteLine("Checked "+checkedCalls+" inline multilingual strings");
+    }
+
     static void TranslationCoverage()
     {
         const string sample = "// Ui.T(\"a\", \"skip\")\nUi.T(\"甲\", /* note */ \"A\\\"B\");\n"
@@ -36,6 +64,7 @@ static partial class Suite
         Expect(TranslationKeys(sample).SequenceEqual(new[] { "A\"B", "C\"D" }), "translation call parser");
 
         string src = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "src");
+        InlineTranslations(src);
         var keys = new HashSet<string>(StringComparer.Ordinal);
         var missing = new List<string>();
         foreach (string file in Directory.GetFiles(src, "*.cs"))

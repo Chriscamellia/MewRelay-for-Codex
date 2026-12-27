@@ -21,6 +21,13 @@ sealed class Receipt
 {
     [DataMember] internal string Key;
     [DataMember] internal string[] Seen;
+    [DataMember(EmitDefaultValue=false)] internal string[] Previous;
+    internal Receipt Bound(ChatRef source,ChatRef to)
+    {
+        string key=Destination.Key(source,to);
+        if(key=="" || Key!=key && Key!=Library.Source(source))return null;
+        return new Receipt{Key=key,Seen=Seen};
+    }
 }
 
 [DataContract]
@@ -28,6 +35,7 @@ sealed class LibraryData
 {
     [DataMember] internal List<Clip> Clips=new List<Clip>();
     [DataMember] internal List<Receipt> Delivered=new List<Receipt>();
+    [DataMember(EmitDefaultValue=false)] internal List<ReadPosition> Positions;
     [DataMember] internal List<string> Follows=new List<string>();
 }
 
@@ -91,7 +99,7 @@ static class Library
             try
             {
                 var old=Read();
-                var next=new LibraryData{Clips=old.Clips.ToList(),Delivered=old.Delivered.ToList(),Follows=old.Follows.ToList()};
+                var next=new LibraryData{Clips=old.Clips.ToList(),Delivered=old.Delivered.ToList(),Follows=old.Follows.ToList(),Positions=old.Positions==null?null:old.Positions.ToList()};
                 if(!edit(next)) return false;
                 var path=Location;
                 var folder=Path.GetDirectoryName(path);
@@ -118,6 +126,29 @@ static class Library
             finally {if(pending!=null) try {File.Delete(pending);}catch{}}
         }
     }
+
+    internal static ReadPosition Position(ChatRef row)
+    {
+        if(Preferences.Privacy || !ProAccess.Active)return null;
+        lock(Gate)
+        {
+            var poses=Read().Positions;
+            var key=ReadPosition.Identity(row);
+            return poses==null || key==""?null:poses.FirstOrDefault(x=>x!=null && x.Key==key);
+        }
+    }
+    internal static bool Remember(ReadPosition p)
+    {
+        if(Preferences.Privacy || !ProAccess.Active || p==null || p.Through<=0 || String.IsNullOrEmpty(p.Key))return false;
+        return Change(d=>{
+            if(d.Positions==null)d.Positions=new List<ReadPosition>();
+            d.Positions.RemoveAll(x=>x==null || x.Key==p.Key);
+            d.Positions.Insert(0,p);
+            if(d.Positions.Count>256)d.Positions.RemoveRange(256,d.Positions.Count-256);
+            return true;
+        });
+    }
+    internal static bool ClearPositions(){return Change(d=>{d.Positions=null;return true;});}
 
     internal static List<Clip> Saved()
     {
@@ -168,17 +199,32 @@ static class Library
         }
     }
 
+    internal static bool Undo(string key)
+    {
+        if(!ProAccess.Active || String.IsNullOrEmpty(key))return false;
+        return Change(d=>{
+            var line=d.Delivered.FirstOrDefault(x=>x.Key==key);
+            if(line==null || line.Previous==null)return false;
+            d.Delivered.Remove(line);
+            if(line.Previous.Length>0)d.Delivered.Insert(0,new Receipt{Key=key,Seen=line.Previous});
+            return true;
+        });
+    }
+
     internal static bool Confirm(IEnumerable<Receipt> marks)
     {
         var records=marks.Where(r=>r!=null && r.Seen!=null && r.Seen.Length>0).ToList();
         if(records.Count==0) return true;
+        if(records.Any(r=>r.Key==null || !r.Key.StartsWith("dst2.",StringComparison.Ordinal)))return false;
         return Change(d=>{
-            foreach(var r in records)
+            foreach(var group in records.GroupBy(a=>a.Key))
             {
+                var r=new Receipt{Key=group.Key,Seen=group.SelectMany(x=>x.Seen).Distinct().ToArray()};
                 var old=d.Delivered.FirstOrDefault(a=>a.Key==r.Key);
                 var seen=new HashSet<string>(r.Seen);
                 if(old!=null) {seen.UnionWith(old.Seen);d.Delivered.Remove(old);}
-                d.Delivered.Insert(0,new Receipt{Key=r.Key,Seen=seen.ToArray()});
+                if(old!=null && seen.SetEquals(old.Seen)) {d.Delivered.Insert(0,old);continue;}
+                d.Delivered.Insert(0,new Receipt{Key=r.Key,Seen=seen.ToArray(),Previous=old==null?new string[0]:old.Seen});
             }
             return true;
         });

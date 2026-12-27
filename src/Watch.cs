@@ -27,6 +27,7 @@ sealed class TaskEntry
     internal bool? Spinner;
     internal bool Stale,ServerActive;
     internal bool FinalReply {get;set;}
+    internal bool Unconfirmed {get {return !Waiting && !Running && Stale && Row.State=="inProgress";}}
     internal bool Paused {get {return TurnEvidence.Paused(Row.State);}}
     internal bool Waiting {get {return !Paused && Pending!=null && (Row.State=="inProgress" || Row.State=="completed");}}
     // A sidebar row is sometimes exposed before its status child, or
@@ -52,6 +53,7 @@ sealed class TaskEntry
             if(Waiting) return "waiting";
             if(Row.State=="failed" || Row.State=="error") return "failed";
             if(Row.State=="completed" && FinalReply) return "done";
+            if(Unconfirmed || !Paused) return "unknown";
             return "paused";
         }
     }
@@ -61,6 +63,7 @@ sealed class TaskEntry
         {
             switch(Category)
             {
+                case "unknown": return Ux.L("待核实","Unconfirmed","未確認","미확인");
                 case "waiting": return Pending.State;
                 case "running": return Ui.T("进行中","Running");
                 case "failed": return Ui.T("失败","Failed");
@@ -71,7 +74,7 @@ sealed class TaskEntry
     }
     public int Rank
     {
-        get { return Array.IndexOf(new[]{"waiting","running","failed","done","paused"},Category); }
+        get { return Array.IndexOf(new[]{"waiting","running","failed","done","paused","unknown"},Category); }
     }
     public string Elapsed
     {
@@ -99,6 +102,10 @@ static class WatchFilter
 static class TaskIndex
 {
     internal const long IdleLimit=15*60;
+    static long observed;
+    internal static string SignalLabel {get{long stamp=System.Threading.Interlocked.Read(ref observed);
+        return stamp<=0?Ux.L("任务未检查","Tasks not checked","タスク未確認","작업 미확인"):
+            Ux.L("最后检查","Checked","確認","확인")+" "+new DateTime(stamp,DateTimeKind.Utc).ToLocalTime().ToString("HH:mm:ss");}}
     // Use one scoped snapshot for the tray, waiting list, and notification state.
     internal static List<TaskEntry> Read(string owner,bool includeOther,bool currentOnly,bool desktopActivity=false,
         bool sidebar=false,string selected="")
@@ -112,6 +119,7 @@ static class TaskIndex
                 FROM thread_turns t WHERE NOT EXISTS
                 (SELECT 1 FROM thread_turns n WHERE t.thread_id=n.thread_id AND n.rollout_ordinal>t.rollout_ordinal)
                 ORDER BY t.started_at DESC");
+            Edition.Poll(owner,includeOther,turns.Where(t=>t[2]=="inProgress" && rows.ContainsKey(t[0])).Select(t=>t[0]));
             foreach(string[] turn in turns)
             {
                 ChatRef row;
@@ -138,7 +146,7 @@ static class TaskIndex
                         entry.Pending=new BubbleInfo{OwnerKey=owner,ChatId=row.Id,Title=BubbleInfo.Clean(row.Title,80),
                             Key=row.Id+"#"+prompt.Item,State=Ui.T("等你回复","Your turn"),
                             Text=BubbleInfo.Clean(prompt.Rows[0].Title,700),Alert=true};
-                    var remote=ServerPulse.Peek(row.Id);
+                    var remote=Edition.Pulse(row.Id,row.Turn);
                     entry.ServerActive=remote!=null && remote.State=="active" && remote.Waiting=="";
                     if(remote!=null && remote.State!="" && remote.State!="active") entry.Stale=true;
                     if(remote!=null && remote.Waiting!="" && entry.Pending==null)
@@ -154,9 +162,7 @@ static class TaskIndex
         if(!currentOnly || sidebar) result.AddRange(rows.Values.Select(r=>new TaskEntry{Row=r}));
         if(sidebar) SidebarActivity.Match(result,SidebarActivity.Sample());
         if(currentOnly && sidebar) result.RemoveAll(e=>e.Row.Turn=="" && !e.Running);
-        foreach(var entry in result)
-            if(entry.Stale && !entry.ServerActive && entry.Spinner!=true && entry.Pending==null)
-                entry.Row.State="paused";
+        // A stale observation has no authority to synthesize a pause.
         if(!currentOnly || desktopActivity || selected!="")
         {
             var candidates=result.Where(e=>e.Row.State=="inProgress" && (includeOther || !e.Row.Local))
@@ -175,6 +181,7 @@ static class TaskIndex
             catch(System.IO.IOException) { /* Optional file data must never hide the task. */ }
         }
         if(ChatData.Owner()!=owner) result.Clear();
+        else System.Threading.Interlocked.Exchange(ref observed,DateTime.UtcNow.Ticks);
         return result.OrderBy(t=>t.Rank).ThenByDescending(t=>t.Row.Updated).ToList();
     }
 
@@ -232,7 +239,15 @@ sealed class AttentionBook
     readonly Dictionary<string,Note> items=new Dictionary<string,Note>();
     readonly Dictionary<string,string> running=new Dictionary<string,string>();
     public string Owner {get;private set;}
-    public int Waiting {get{return items.Values.Count(n=>!n.Shown);}}
+    readonly Dictionary<string,DateTime> notified=new Dictionary<string,DateTime>();
+    bool Due(Note n)
+    {
+        if(n.Source!="question")return !n.Shown;
+        DateTime last;
+        var until=QuietRequest.Until(Owner,n.Data.Key);
+        return until<=QuietRequest.Now && (!notified.TryGetValue(n.Data.Key,out last) || last<until);
+    }
+    public int Waiting {get{return items.Values.Count(Due);}}
     public int Count {get{return items.Count;}}
     public List<BubbleInfo> History
     {
@@ -242,6 +257,7 @@ sealed class AttentionBook
     public void Clear()
     {
         items.Clear();
+        notified.Clear();
         running.Clear();
         Owner="";
     }
@@ -324,13 +340,18 @@ sealed class AttentionBook
 
     public BubbleInfo Next()
     {
-        var item=items.Values.Where(n=>!n.Shown).OrderBy(n=>n.Source=="end"?1:0).ThenBy(n=>n.At).FirstOrDefault();
+        var item=items.Values.Where(Due).OrderBy(n=>n.Source=="end"?1:0).ThenBy(n=>n.At).FirstOrDefault();
         return item==null?null:item.Data;
     }
     public void MarkShown(string key)
     {
         Note note;
-        if(items.TryGetValue(key,out note)) note.Shown=true;
+        if(items.TryGetValue(key,out note))
+        {
+            note.Shown=true;
+            if(note.Source=="question")notified[key]=QuietRequest.Now;
+            if(notified.Count>1024)foreach(var k in notified.OrderBy(p=>p.Value).Take(128).Select(p=>p.Key).ToList())notified.Remove(k);
+        }
     }
     public void ClearFinished()
     {

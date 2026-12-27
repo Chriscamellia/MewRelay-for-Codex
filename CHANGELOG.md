@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.3.0 · 2026-12-27 · Standard Windows release
+
+**Standard release · 普通正式版**
+
+[Windows x64 setup](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v1.3.0/MewRelay-Setup-x64.exe) · [Portable ZIP](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v1.3.0/MewRelay-windows-x64.zip) · [SHA-256](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v1.3.0/SHA256SUMS.txt) · [Offline activation / 离线激活](https://github.com/Chriscamellia/MewRelay-for-Codex/blob/v1.3.0/docs/activation.md)
+
+Basic tools and fixes remain free. Advanced tools require a signed offline license. The [optional background edition](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1) is a separate download for users who need replies while Codex is minimized or displaying another chat. It requires Pro and is never installed by the standard updater.
+
+基础工具与修复免费。高级功能通过离线签名授权激活。最小化 Codex 或查看其他聊天时回复需另装[选装后台版](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1)并激活 Pro。普通版更新不会自动切换渠道。
+
+### Highlights / 本次升级
+
+- **Free fixes.** Pending and running counts can coexist. Pauses, questions and stale signals stay distinct. Match decoded messages and Windows paths. Check a destination before advancing its own transfer checkpoint. Ambiguous and late receipts do not trigger retries.
+- **Cross-account handoff.** Under the same Windows user, stage authorized, readable local text before switching or enable cross-account previews after switching and search for it. A drop creates a draft. Links still require access.
+- **Pro tools.** Attention with snooze, Outbox with session draft recovery, last-turn comparison and undo, deep search, reading changes, a switch checklist, related files and subtasks, and on-demand usage reminders.
+- **Try it safely.** Practice with two fictional chats. Check signals or prepare a verified update for a future manual launch. Save any drafts and finish tasks before exiting.
+- **免费修复**　小猫同时显示待答和运行数量，区分暂停、等待和信号过期。快查可匹配转义中文与 Windows 路径。按接收方核对进度。送达未确认时不会自动补发。
+- **跨账号**　同一 Windows 用户下，有权使用且本机可读的聊天，可先拖正文再换号，也可换号后开启跨账号预览，从本机搜索拖出。落点是草稿。链接沿用原来的访问权限。
+- **Pro 工具**　待我处理、延后提醒、发送记录、草稿找回、双向交接对照和撤回、精查、离开后的变化、换号前检查、文件关联和子任务、按需查询额度及提醒。
+- **上手与更新**　免登录练习使用虚构聊天。连接体检显示信号来源，可准备下次手动启动时更新。退出前请保存草稿并完成任务。
+
+License validation is offline and profile-specific. No checkout. Installers are unsigned Windows binaries. Source remains under MIT, including the earlier localization work by [@PPH110](https://github.com/PPH110) in [#3](https://github.com/Chriscamellia/MewRelay-for-Codex/pull/3).
+
+授权按 Windows 用户在本机验证，未接入支付。安装程序无 Windows 代码签名。源码与原有贡献保留 MIT 许可，感谢 [@PPH110](https://github.com/PPH110) 在 [#3](https://github.com/Chriscamellia/MewRelay-for-Codex/pull/3) 中的本地化贡献。
+
 ## 1.1.2 · 2026-12-27 · Standard Windows release
 
 - The first-run tray tip and three lines in the empty transfer guide now appear in Japanese and Korean. Thanks to [@PPH110](https://github.com/PPH110) for the translations and regression tests in [#3](https://github.com/Chriscamellia/MewRelay-for-Codex/pull/3), which resolves [#2](https://github.com/Chriscamellia/MewRelay-for-Codex/issues/2).

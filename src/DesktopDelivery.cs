@@ -45,6 +45,10 @@ sealed class DesktopDelivery
         catch {return false;}
     }
 
+    internal static bool VisibleTarget(ChatRef row)
+    {
+        try{return CurrentRoute(row) && SingleWindow()!=IntPtr.Zero;}catch{return false;}
+    }
     static IntPtr SingleWindow()
     {
         var windows=new HashSet<IntPtr>();

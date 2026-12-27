@@ -16,7 +16,9 @@ sealed class InlineComposer : UserControl
     readonly Label status,count,notice;
     readonly HintBox prompt;
     readonly TextBox question;
-    readonly ComposerPill send,back,mode,previous,next,refresh,queue;
+    readonly ComposerPill send,back,mode,previous,next,refresh,queue,confirm;
+    PromptTarget confirming;
+    bool confirmQueue,confirmAnswer;
     readonly FlowLayoutPanel choices;
     readonly Timer guard=new Timer{Interval=1000};
     readonly ToolTip hint=new ToolTip{InitialDelay=300,ShowAlways=true};
@@ -26,7 +28,7 @@ sealed class InlineComposer : UserControl
     int index;
     PromptTarget target;
     string message="";
-    bool loading,initializing,sending,checking,offerQueue,asMessage,ready,dark,receiptLocked,wasQueued,review;
+    bool loading,initializing,sending,checking,offerQueue,asMessage,ready,dark,receiptLocked,wasQueued,review,linkReady;
     string lastSubmitted="";
     bool CanQueue {get{return ready && !receiptLocked && !Asking && target!=null &&
         (target.Question==null || target.Question.RequestId==null) && (offerQueue || target.Running);}}
@@ -114,6 +116,8 @@ sealed class InlineComposer : UserControl
         mode=ButtonFor("",Alternate);
         queue=ButtonFor(T("排到下轮","Queue next"),()=>Submit(true),
             T("本轮结束后再处理","Queue for the next turn"));
+        confirm=ButtonFor("",ConfirmLocal);
+        confirm.Name="confirm-local";confirm.Visible=false;
         refresh=ButtonFor(T("刷新","Refresh"),()=>LoadTarget());
         previous=ButtonFor("‹",()=>Page(-1),T("上一题","Previous question"));
         next=ButtonFor("›",()=>Page(1),T("下一题","Next question"));
@@ -128,7 +132,9 @@ sealed class InlineComposer : UserControl
             AccessibleName=T("输入提示词或自定义回答","Type a prompt or a custom answer")};
         prompt.TextChanged+=(s,e)=>{
             if(initializing || !ready) return;
+            if(confirming!=null) ClearNotice();
             if(Asking) Active.Value=prompt.Text; else message=prompt.Text;
+            Outbox.Save(draftId,target,Asking,message);
             UpdateSend();
         };
         prompt.KeyDown+=(s,e)=>{
@@ -186,6 +192,7 @@ sealed class InlineComposer : UserControl
         send.ForeColor=dark?Color.FromArgb(19,49,43):Color.White;
         send.Surround=soft;
         mode.BackColor=tint;mode.ForeColor=accent;
+        confirm.BackColor=tint;confirm.ForeColor=accent;
         queue.BackColor=soft;queue.ForeColor=muted;
         LayoutInput();
         PaintOptions();
@@ -197,7 +204,7 @@ sealed class InlineComposer : UserControl
         {
             bool ask=Asking;
             bool multi=ask && target.Question.Rows.Count>1;
-            bool switchMode=receiptLocked ||
+            bool switchMode=receiptLocked?wasQueued:
                 target!=null && target.Question!=null && target.Question.RequestId==null && ready;
             previous.Visible=count.Visible=next.Visible=multi;
             question.Visible=ask;
@@ -211,7 +218,14 @@ sealed class InlineComposer : UserControl
             int top=34;
             int extra=Math.Min(NoticeHeight,Math.Max(0,H-(ask?174:96)));
             notice.Visible=extra>=19;
-            if(notice.Visible) {Place(notice,9,top,W-18,extra-3);top+=extra;}
+            confirm.Visible=confirming!=null && notice.Visible;
+            if(notice.Visible)
+            {
+                int width=confirm.Visible?113:0;
+                Place(notice,9,top,W-18-width,extra-3);
+                if(confirm.Visible) Place(confirm,W-width,top+Math.Max(0,(extra-32)/2),width-8,Math.Min(32,extra-2));
+                top+=extra;
+            }
             int nav=multi?120:0;
             if(multi)
             {
@@ -277,6 +291,7 @@ sealed class InlineComposer : UserControl
     }
     void ClearNotice()
     {
+        confirming=null;
         if(notice.Text=="") return;
         notice.Text="";
         host.LayoutComposer();
@@ -308,6 +323,7 @@ sealed class InlineComposer : UserControl
             return;
         }
         if(target.Question==null) return;
+        if(confirming!=null) ClearNotice();
         asMessage=!asMessage;
         Page(0);
         FocusInput();
@@ -324,7 +340,10 @@ sealed class InlineComposer : UserControl
     void Page(int step)
     {
         if(!ready || sending) return;
-        notice.Text="";
+        // A recovery message describes the saved submission, even while the
+        // question pages and input controls are being laid out again.
+        confirming=null;
+        if(!review) notice.Text="";
         initializing=true;
         try
         {
@@ -388,7 +407,10 @@ sealed class InlineComposer : UserControl
             desktop?T("发到本轮","Send now"):T("发送给 Codex","Send to Codex");
         send.AccessibleName=send.Text;
         send.Forward=more;
-        hint.SetToolTip(send,send.Text+"  ·  Ctrl + Enter"+(desktop?T("\n仅在对应原聊天中发送，不自动排队","\nUse the matching open chat. No automatic queue."):""));
+        bool linked=linkReady=Edition.Linked;
+        hint.SetToolTip(send,send.Text+"  ·  Ctrl + Enter"+(linked?
+            T("\n后台已连接，无需打开对应聊天","\nConnected. No need to open this chat."):
+            desktop?"\n"+Edition.SendHint:""));
         send.Enabled=!String.IsNullOrWhiteSpace(prompt.Text);
         queue.Enabled=CanQueue && send.Enabled;
         send.Invalidate();
@@ -398,11 +420,15 @@ sealed class InlineComposer : UserControl
         if(asMessage && target.Question!=null) info=CanQueue?T("↑ 直接发","↑ Send now"):T("普通消息","New message");
         if(target.Row.Local) info=PromptTarget.LocalSend(app.MayReadLocal)?
             (CanQueue && target.Question!=null?T("↑ 直接发","↑ Send now"):CanQueue?T("本机 · ↑ 直接发送","Local · ↑ Send now"):T("本机 · 当前账号发送","Local · Current login")):T("跨账号 · 需确认","Confirm account");
+        if(linked && !more && (!target.Row.Local || PromptTarget.LocalSend(app.MayReadLocal)))
+            info=Asking?T("后台 · 发送回答","Reply in background"):target.Row.Local?
+                T("后台 · 当前账号","Current login"):T("后台 · Ctrl + Enter 发送","Ctrl + Enter to send");
         if(review) info=T("未确认 · 编辑前请核对","Unconfirmed · Check");
         Info(info,review || target.Row.Local && !PromptTarget.LocalSend(app.MayReadLocal));
     }
     internal void BindTarget(PromptTarget value)
     {
+        if(confirming!=null) ClearNotice();
         var old=target;
         bool same=old!=null && old.Question!=null && old.Question.Same(value.Question);
         if(same)
@@ -415,11 +441,13 @@ sealed class InlineComposer : UserControl
             asMessage=value.Question!=null && value.Question.RequestId==null && message.Length>0;
         }
         target=value;
+        guard.Interval=1000;
         ready=true;offerQueue=receiptLocked=review=wasQueued=false;
         receipt=null;lastSubmitted="";
         prompt.ReadOnly=false;
         prompt.Enabled=choices.Enabled=mode.Enabled=true;
         Page(0);
+        RestoreSaved();
         if(host.ContainsFocus || Form.ActiveForm==host) FocusInput();
     }
     async void LoadTarget()
@@ -450,12 +478,16 @@ sealed class InlineComposer : UserControl
                 }
             }
             var pending=receipt;
-            if((receiptLocked || review) && pending!=null && await Task.Run(()=>pending.Observed()))
+            if((receiptLocked || review) && pending!=null)
             {
-                if(IsDisposed) return;
-                if(receiptLocked || SameSubmission()) Accepted(T("原聊天已收到","Received in chat"));
-                else BindTarget(nextTarget);
-                return;
+                var state=await Task.Run(()=>pending.Inspect());
+                if(IsDisposed || pending!=receipt) return;
+                if(state!=DispatchReceipt.State.Waiting)
+                {
+                    if(SameSubmission()) FinishReceipt(state);
+                    else BindTarget(nextTarget);
+                    return;
+                }
             }
             if(IsDisposed) return;
             if((receiptLocked || review) && HasInput && MessageBox.Show(host,T("上次的内容可能已提交。确认核对过原聊天，仍要编辑草稿？",
@@ -497,25 +529,24 @@ sealed class InlineComposer : UserControl
             if(loading || sending || target!=snap) return;
             if(pending!=null && (receiptLocked || review))
             {
-                bool observed=await Task.Run(()=>pending.Observed());
-                if(IsDisposed || sending || loading || receipt!=pending || target!=snap) return;
-                if(observed)
+                var state=await Task.Run(()=>pending.Inspect());
+                if(IsDisposed || sending || loading || receipt!=pending || target!=snap || Preferences.Privacy) return;
+                if(state!=DispatchReceipt.State.Waiting)
                 {
-                    if(receiptLocked || SameSubmission()) Accepted(T("原聊天已收到","Received in chat"));
-                    else {receipt=null;review=false;lastSubmitted="";UpdateSend();}
+                    if(SameSubmission()) FinishReceipt(state);
+                    else {receipt=null;review=false;lastSubmitted="";ClearNotice();UpdateSend();}
                     return;
                 }
                 if(receiptLocked && pending.Delayed && !wasQueued)
                 {
                     // No lasting read-only field after a missing desktop
                     // acknowledgement. Keep the original draft editable.
-                    receiptLocked=false;review=true;
-                    prompt.ReadOnly=false;choices.Enabled=mode.Enabled=true;
-                    Page(0);
-                    Info(T("未确认 · 草稿已保留","Unconfirmed · Draft kept"),true);
+                    RestoreDraft(T("还没在原聊天找到这条消息。请先刷新核对，避免重复发送。",
+                        "Message not found in chat yet. Refresh to check before sending again."));
                 }
             }
             if(IsDisposed || receiptLocked || !ready || !Visible || snap==null) return;
+            if(!review && Edition.Linked!=linkReady) UpdateSend();
             if(!HasInput && !offerQueue && !review)
             {
                 var latest=await Task.Run(()=>PromptTarget.Resolve(owner,id,permit));
@@ -530,29 +561,95 @@ sealed class InlineComposer : UserControl
         catch {if(!IsDisposed) host.Dismiss();}
         finally {checking=false;}
     }
+    readonly string draftId=Guid.NewGuid().ToString("N");
+    Envelope submitting,recover;
+
+    internal bool Recover(Envelope e)
+    {
+        if(!Outbox.Live(e) || !e.CanRecover || HasInput || receiptLocked || review || loading && target!=null ||
+            e.Row.Id!=id || e.Row.Owner!=owner || Preferences.Privacy || e.Row.Local && !app.MayReadLocal)return false;
+        recover=e;
+        if(ready) RestoreSaved();
+        return true;
+    }
+
+    void RestoreSaved()
+    {
+        var e=recover;recover=null;
+        if(e==null)return;
+        if(HasInput || !Outbox.Live(e) || !e.CanRecover || !e.Fits(target) || !Catalog.Valid(target.Row,app.MayReadLocal) ||
+            !e.Answer && target.Question!=null && target.Question.RequestId!=null)
+        {
+            Info(Ux.L("原问题已变，未填入","Changed. Draft not restored.","質問が変わったため復元できません","질문 변경, 복원 안 됨"),true);
+            return;
+        }
+        asMessage=!e.Answer;
+        if(e.Answer)
+            for(int i=0;i<e.Values.Length;i++)target.Question.Rows[i].Value=e.Values[i];
+        else message=e.Body;
+        index=0;
+        Page(0);
+        if(e.Step==Envelope.Phase.Draft)Outbox.Discard(e);
+        Outbox.Save(draftId,target,e.Answer,message);
+        Info(Ux.L("已找回，请检查后发送","Restored. Check before sending.","復元しました。送信前に確認","복원됨. 전송 전 확인"),true);
+    }
+
     DispatchReceipt receipt;
+#if RELAY_TESTS
+    internal DispatchReceipt TestReceipt {get{return receipt;}}
+#endif
 
     bool SameSubmission()
     {
         if(Asking && Missing!=0) return false;
         return DispatchReceipt.Matches(lastSubmitted,Asking?target.Question.Answer():prompt.Text,Asking);
     }
-    internal void AwaitReceipt(DispatchReceipt pending,bool queued)
+    void RestoreDraft(string detail)
     {
+        receiptLocked=false;review=true;
+        guard.Interval=1000;
+        prompt.Enabled=true;prompt.ReadOnly=false;choices.Enabled=mode.Enabled=true;
+        notice.Text=notice.AccessibleName=detail;
+        hint.SetToolTip(notice,detail);
+        Page(0);
+        Info(T("已保留草稿","Draft kept"),true);
+    }
+    void FinishReceipt(DispatchReceipt.State state)
+    {
+        Outbox.Confirm(submitting,state);
+        if(state==DispatchReceipt.State.Recorded)
+        {
+            Accepted(T("原聊天已收到","Received in chat"));
+            return;
+        }
+        receipt=null;
+        RestoreDraft(state==DispatchReceipt.State.Limit?
+            T("已送达，当前账号额度不足。请先核对原聊天。","Delivered. Usage limit reached. Check the chat."):
+            state==DispatchReceipt.State.Paused?
+            T("已送达，本轮已暂停。请先核对原聊天。","Delivered. Turn paused. Check the chat."):
+            T("已送达，本轮执行失败。请先核对原聊天。","Delivered. This turn failed. Check the chat."));
+    }
+    internal void AwaitReceipt(DispatchReceipt pending,bool queued,bool unknown=false)
+    {
+        if(lastSubmitted=="") lastSubmitted=Asking?target.Question.Answer():prompt.Text;
         receipt=pending;wasQueued=queued;review=false;
+        pending.StartWaiting();
+        guard.Interval=queued?1000:300;
         receiptLocked=true;
         send.Enabled=choices.Enabled=previous.Enabled=next.Enabled=false;
-        mode.Enabled=true;
+        mode.Enabled=queued;
         mode.Text=mode.AccessibleName=T("写新消息","New message");
         hint.SetToolTip(mode,T("保留已提交内容，另写一条","Leave the submission alone and start a new message"));
         prompt.Enabled=true;
         prompt.ReadOnly=true;
         Info(queued?T("已排队 · 本轮结束后处理","Queued · Next turn"):
-            pending.Desktop?T("核对原聊天中…","Checking chat…"):T("回执未知，请核对","Check delivery"),!pending.Desktop && !queued);
+            unknown?T("回执未知，请核对","Check delivery"):T("核对原聊天中…","Checking chat…"),unknown && !queued);
         LayoutInput();
     }
     void Accepted(string text)
     {
+        guard.Interval=1000;
+        ClearNotice();
         receipt=null;receiptLocked=wasQueued=review=false;
         lastSubmitted="";
         initializing=true;
@@ -573,7 +670,26 @@ sealed class InlineComposer : UserControl
         host.ComposerSent();
         ReloadAfterSend();
     }
-    async void Submit(bool queueOnly=false)
+    // Keep consent on the same card. A dialog owned by a background
+    // preview can be behind the foreground application. Editing or changing
+    // a target makes the previous consent button disappear.
+    void AskLocal(bool queueOnly)
+    {
+        confirming=target;confirmQueue=queueOnly;confirmAnswer=Asking;
+        confirm.Text=confirm.AccessibleName=queueOnly?T("确认排队","Confirm queue"):T("确认发送","Confirm send");
+        notice.Text=notice.AccessibleName=T("其他账号的聊天。确认后将用当前登录发送，Codex 可以读取这条聊天的历史。",
+            "Another account's chat. Send with the current login and let Codex use its history?");
+        hint.SetToolTip(notice,notice.Text);
+        host.LayoutComposer();
+        LayoutInput();
+        Info(T("跨账号 · 需确认","Confirm account"),true);
+    }
+    void ConfirmLocal()
+    {
+        if(confirming==null || confirming!=target || Asking!=confirmAnswer || !confirm.Visible) return;
+        Submit(confirmQueue,true);
+    }
+    async void Submit(bool queueOnly=false,bool confirmed=false)
     {
         if(sending || loading || !ready || !send.Enabled || Preferences.Privacy || receiptLocked || !Visible) return;
         if(Asking && Missing>0)
@@ -592,11 +708,16 @@ sealed class InlineComposer : UserControl
         var selected=target;
         bool answer=Asking;
         bool allow=app.MayReadLocal;
-        if(selected.Row.Local && !PromptTarget.LocalSend(allow) && (!allow ||
-            MessageBox.Show(host,T("这条记录来自其他账号或工作区。确认用当前登录向这条聊天提交，并允许 Codex 使用它的历史？",
-                "This chat belongs to another workspace. Submit with your current login and allow Codex to use that history?")+
-                "\n\n"+selected.Name,T("确认发送对象","Confirm destination"),MessageBoxButtons.YesNo,MessageBoxIcon.Warning,
-                MessageBoxDefaultButton.Button2)!=DialogResult.Yes)) return;
+        if(selected.Row.Local)
+        {
+            if(!allow) {Failure(T("请检查聊天与登录状态","Check chat and login"));return;}
+            if(!PromptTarget.LocalSend(allow) && !(confirmed && confirming==selected &&
+                confirmQueue==queueOnly && confirmAnswer==answer))
+            {
+                AskLocal(queueOnly);
+                return;
+            }
+        }
         if(IsDisposed || Preferences.Privacy || app.MayReadLocal!=allow || target!=selected) return;
         sending=true;
         ClearNotice();
@@ -607,15 +728,21 @@ sealed class InlineComposer : UserControl
         {
             receipt=new DispatchReceipt();
             lastSubmitted=answer?selected.Question.Answer():prompt.Text;
+            submitting=Outbox.Save(draftId,selected,answer,lastSubmitted,receipt);
             var result=await PromptDispatch.Submit(selected,lastSubmitted,answer,allow,queueOnly,receipt);
+            Outbox.Result(submitting,result);
             if(IsDisposed || Preferences.Privacy) return;
-            if(result==PromptDispatch.Result.Queued || result==PromptDispatch.Result.Unknown || result==PromptDispatch.Result.Desktop)
-                AwaitReceipt(receipt,result==PromptDispatch.Result.Queued);
-            else Accepted(result==PromptDispatch.Result.Started?T("已开始新一轮","Turn started"):
-                result==PromptDispatch.Result.Steered?T("本轮已接收","Message received"):T("已交回答案","Answers returned"));
+            // Native questions resolve via serverRequest/resolved. A turn/start
+            // or turn/steer reply only identifies the turn. Wait for our item.
+            if(result==PromptDispatch.Result.Replied) Accepted(Envelope.ClosedLabel);
+            else {
+                AwaitReceipt(receipt,result==PromptDispatch.Result.Queued,result==PromptDispatch.Result.Unknown);
+                if(Outbox.Live(submitting) && (result==PromptDispatch.Result.Steered || result==PromptDispatch.Result.Started)) Info(submitting.Description);
+            }
         }
         catch(Exception ex)
         {
+            Outbox.Result(submitting,null);
             if(IsDisposed) return;
             receipt=null;
             offerQueue=!answer && !selected.Running && selected.Question==null &&
