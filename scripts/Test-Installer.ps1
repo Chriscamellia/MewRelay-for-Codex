@@ -94,7 +94,7 @@ foreach ($which in 'linked-desktop','linked-menu') {
 }
 if ($wsh.CreateShortcut("$lab\startup.lnk").Arguments -ne '--background') { throw 'Login must start in the background' }
 if ((Get-ItemProperty -LiteralPath $reg).DisplayName -ne 'MewRelay for Codex') { throw 'Display name mismatch' }
-if ((Get-ItemProperty -LiteralPath $reg).DisplayVersion -ne '1.2.1') { throw 'Version mismatch' }
+if ((Get-ItemProperty -LiteralPath $reg).DisplayVersion -ne '1.2.2') { throw 'Version mismatch' }
 # A staged update can only be opened by its own link. No upgrade over an
 # unrelated desktop link, including when no install registration is present.
 Invoke-MewRelayLabProcess $setup @('/S','/LINKEDUPDATE=1') 3

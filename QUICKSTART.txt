@@ -1,4 +1,4 @@
-﻿MewRelay for Codex   ·   Background replies / 可选后台回复版   ·   Windows x64   ·   1.2.1
+﻿MewRelay for Codex   ·   Background replies / 可选后台回复版   ·   Windows x64   ·   1.2.2
 English / 简体中文 / 繁體中文 / 日本語 / 한국어
 
 Moving from ChatRelay? Finish transfers and save drafts before quitting the old tray app.
@@ -7,6 +7,7 @@ For the portable ZIP, extract it and point your shortcuts to MewRelay.exe.
 
 Switch accounts. Keep the context.
 1. Finish your tasks and quit Codex fully from the tray. Open Codex (MewRelay) from Start or the desktop.
+   Keep the chatgpt-desktop.exe app execution alias enabled so ChatGPT can launch Skydive.
    You can also choose Start Codex with MewRelay in the control center. Look for Connected, then minimize or switch chats.
    This optional launch relays desktop communication locally. Codex still handles model requests.
    For ordinary mode, quit Codex and launch it with its original shortcut.
@@ -35,6 +36,7 @@ Switch accounts. Keep the context.
 
 换账号，工作不断档
 1. 等手头任务完成后，从系统托盘完全退出 Codex。双击桌面或开始菜单的 Codex (MewRelay)。
+   请保留 Windows 的 chatgpt-desktop.exe 应用执行别名，方便 ChatGPT 启动 Skydive。
    也可在喵传管理台首页点「用喵传启动 Codex」。看到「已连接」，就能最小化窗口或切换聊天。
    这个入口在本机转发桌面通信，模型请求仍由 Codex 处理。要恢复普通模式，请完全退出后用原图标启动。
 2. 先拖再换号。在 A 账号把聊天拖到 MD，核对标题后再切到 B 账号，保持中转窗运行。

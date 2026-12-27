@@ -55,8 +55,33 @@ static partial class Suite
         }
     }
 
+    static void DesktopLinkCases()
+    {
+        const string family="OpenAI.Codex_2p2nqsd0c76g0";
+        const string app=@"C:\Program Files\WindowsApps\OpenAI.Codex_test\app\ChatGPT.exe";
+        var fields=Encoding.Unicode.GetBytes(family+"\0"+family+"!App\0"+app+"\0"+"0\0");
+        var data=new byte[12+fields.Length];
+        BitConverter.GetBytes(0x8000001bu).CopyTo(data,0);
+        BitConverter.GetBytes((ushort)(4+fields.Length)).CopyTo(data,4);
+        BitConverter.GetBytes(3).CopyTo(data,8);
+        fields.CopyTo(data,12);
+        Expect(LinkedCodex.IsDesktopLink(data,data.Length,app.ToLowerInvariant()),"registered ChatGPT alias");
+        Expect(!LinkedCodex.IsDesktopLink(data,data.Length,app+".old"),"stale desktop target");
+        Expect(!LinkedCodex.IsDesktopLink(data,data.Length-2,app),"truncated alias");
+        Expect(!LinkedCodex.IsDesktopLink(data,0,app),"empty link");
+        data[12]^=1;
+        Expect(!LinkedCodex.IsDesktopLink(data,data.Length,app),"other publisher");
+        data[12]^=1;
+        data[12+2*(2*family.Length+2)]^=1;
+        Expect(!LinkedCodex.IsDesktopLink(data,data.Length,app),"other app in package");
+        fields.CopyTo(data,12);
+        data[0]=0x0c;
+        Expect(!LinkedCodex.IsDesktopLink(data,data.Length,app),"ordinary symlink");
+    }
+
     static void LinkedCases()
     {
+        DesktopLinkCases();
         PromptDispatch.NativeResolutionChecks(Expect);
         Expect(LinkedCodex.StandardServer(new[]{"-c","features.code_mode_host=true","app-server","--analytics-default-enabled","-c","x=y"}),
             "desktop stdio invocation");

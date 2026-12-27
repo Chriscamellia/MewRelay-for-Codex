@@ -15,6 +15,7 @@ using System.Web.Script.Serialization;
 // Never resolve "codex" via PATH, a project folder, or a dropped file.
 static class DesktopBridge
 {
+    internal const string Family="OpenAI.Codex_2p2nqsd0c76g0";
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
     static extern int GetPackagesByPackageFamily(string family,ref uint count,IntPtr names,ref uint length,IntPtr buffer);
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
@@ -25,7 +26,7 @@ static class DesktopBridge
 #if RELAY_TESTS
         throw new InvalidOperationException("No external app in fixture tests");
 #else
-        const string family="OpenAI.Codex_2p2nqsd0c76g0";
+        const string family=Family;
         uint count=0,size=0;
         GetPackagesByPackageFamily(family,ref count,IntPtr.Zero,ref size,IntPtr.Zero);
         if(count>0 && count<100 && size>0 && size<65536)
@@ -135,7 +136,7 @@ sealed class CodexPipe : IDisposable
 
     internal async Task Connect(string owner)
     {
-        var hello=await Call("initialize",new {clientInfo=new{name="mewrelay",title="MewRelay",version="1.2.1"},
+        var hello=await Call("initialize",new {clientInfo=new{name="mewrelay",title="MewRelay",version="1.2.2"},
             capabilities=new{experimentalApi=true}});
         if(!String.Equals(Path.GetFullPath(Wire.Get(hello,"codexHome")).TrimEnd('\\'),
             Path.GetFullPath(ClientFiles.Home).TrimEnd('\\'),StringComparison.OrdinalIgnoreCase))
