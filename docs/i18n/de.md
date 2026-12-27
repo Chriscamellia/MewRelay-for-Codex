@@ -10,11 +10,11 @@ Bewege den Mauszeiger über einen Chat in der Codex-Seitenleiste. Du siehst die 
 
 ChatRelay heißt jetzt MewRelay for Codex. Speichere Entwürfe, beende die alte Version und starte `MewRelay-Setup-x64.exe`. Einstellungen und verschlüsselte Favoriten bleiben erhalten. Ein Klick auf das Symbol im Infobereich öffnet das Kontrollzentrum, ein Rechtsklick zeigt bis zu sechs Kurzbefehle. Das Kätzchen zeigt dieselben freigegebenen lokalen Chats wie die Aufgabenübersicht. Auch nach einem Kontowechsel öffnet ein Klick auf den Titel den aktuellen Verlauf.
 
-### [Optionaler Download · Im Hintergrund antworten](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.2.1-background.1)
+### [Optionaler Download · Im Hintergrund antworten](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.2.3-background.1)
 
 Auch wenn Codex minimiert ist oder ein anderer Chat angezeigt wird, kannst du in der Vorschau antworten. Die Installation aktualisiert MewRelay. Beende Codex vollständig und starte **Codex (MewRelay)** für die lokale Weiterleitung. Über die bisherige Verknüpfung startest du Codex wie gewohnt.
 
-### v1.1.1 · Kontowechsel und Antworten in der Vorschau
+### v1.1.2 · Kontowechsel und Antworten in der Vorschau
 
 1. Installiere die App oder entpacke das ZIP und starte `MewRelay.exe`. Beende vor einem Update die alte Version über den Infobereich, sobald die aktuelle Übergabe abgeschlossen ist.
 2. Ziehe den Chattitel nach rechts. Wähle Link, Markdown, den letzten Austausch, die letzten fünf, eine Aufgabenübersicht oder geänderte Dateien. Nach dem Loslassen kannst du die Maus sofort bewegen. Prüfe bei gleichen Titeln Datum und Arbeitsbereich.

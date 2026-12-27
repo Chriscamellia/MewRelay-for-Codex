@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 · 2026-12-27 · Standard Windows release
+
+- The first-run tray tip and three lines in the empty transfer guide now appear in Japanese and Korean. Thanks to [@PPH110](https://github.com/PPH110) for the translations and regression tests in [#3](https://github.com/Chriscamellia/MewRelay-for-Codex/pull/3), which resolves [#2](https://github.com/Chriscamellia/MewRelay-for-Codex/issues/2).
+- Windows builds now check literal UI messages for missing or empty Japanese and Korean translations, including calls through local wrappers.
+- Standard updates stay on the stable channel. [Background replies 1.2.3](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.2.3-background.1) remain an optional download.
+
 ## 1.1.1 · 2026-12-18
 
 - Send now and Queue next are separate actions. A question never waits behind its own turn. MewRelay checks the active desktop page and exact question before submitting to the native controls. Unconfirmed delivery keeps the draft and never retries on its own.

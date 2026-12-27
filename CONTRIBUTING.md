@@ -12,6 +12,8 @@ Use a Windows x64 desktop with .NET Framework 4.8, Windows SDK metadata supplied
 .\scripts\Package.ps1 -PortableOnly
 ```
 
+When you add a message with `Ui.T` or a local `T` wrapper, add its English key and both translations to `src/Locale.cs`. The Windows tests scan two-literal calls in `src/*.cs` and report missing Japanese or Korean labels with the file and key. Check dynamic text in the running UI.
+
 The first command builds `build\MewRelay.exe` and runs isolated checks. The second also regenerates the English and Chinese preview images using synthetic conversations. The third verifies each entry in the portable ZIP. To create the per-user installer, use [NSIS 3](https://nsis.sourceforge.io/Download) with Unicode support.
 
 ```powershell
