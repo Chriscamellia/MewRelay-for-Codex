@@ -14,6 +14,7 @@ sealed class DispatchReceipt
     internal void StartWaiting() {started=DateTime.UtcNow;}
     DateTime started;
     bool question;
+    internal string Found {get;private set;}
     internal bool Desktop {get{return after!="";}}
     internal bool Delayed {get{return DateTime.UtcNow-started>TimeSpan.FromSeconds(8);}}
 #if RELAY_TESTS
@@ -21,7 +22,7 @@ sealed class DispatchReceipt
 #endif
     internal void Begin(ChatRef row,string clientId,string body="",bool answer=false)
     {
-        chat=row.Id;owner=row.Owner;client=clientId;
+        chat=row.Id;owner=row.Owner;client=clientId;Found="";
         started=DateTime.UtcNow;
         after=turn="";
         expected=body;
@@ -70,6 +71,31 @@ sealed class DispatchReceipt
         }
         catch {return false;}
     }
+    // Search only new user rows after the send boundary. Do not assume that the
+    // first page contains this message, or that identical messages are unique.
+    string DesktopMatch(TipStore db)
+    {
+        string found=null;
+        long skip=0;
+        const int page=32;
+        while(true)
+        {
+            var data=db.Query(@"SELECT turn_id,json_extract(item_json,'$.content[0].text') FROM thread_items
+                WHERE thread_id=? AND rollout_ordinal>CAST(? AS INTEGER) AND item_type='userMessage'
+                AND json_valid(item_json) AND json_array_length(item_json,'$.content')=1
+                AND json_extract(item_json,'$.content[0].type')='text'
+                ORDER BY rollout_ordinal,item_id LIMIT 32 OFFSET CAST(? AS INTEGER)",chat,after,skip.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            foreach(var item in data)
+            {
+                if(!Matches(expected,item[1],question))continue;
+                if(found!=null)return null;
+                found=item[0];
+            }
+            if(data.Count<page) return found;
+            if(Preferences.Privacy || ChatData.Owner()!=owner)return null;
+            skip+=data.Count;
+        }
+    }
     internal bool Observed()
     {return Inspect()!=State.Waiting;}
 
@@ -81,16 +107,12 @@ sealed class DispatchReceipt
             if(ChatData.Owner()!=owner) return State.Waiting;
             using(var db=new TipStore(ClientFiles.History))
             {
+                db.Query("BEGIN");
                 string found;
                 if(Desktop)
                 {
-                    var row=db.Query(@"SELECT turn_id,json_extract(item_json,'$.content[0].text') FROM thread_items
-                        WHERE thread_id=? AND rollout_ordinal>CAST(? AS INTEGER) AND item_type='userMessage'
-                        AND json_valid(item_json) AND json_array_length(item_json,'$.content')=1
-                        AND json_extract(item_json,'$.content[0].type')='text'
-                        ORDER BY rollout_ordinal LIMIT 12",chat,after).FirstOrDefault(r=>Matches(expected,r[1],question));
-                    if(row==null) return State.Waiting;
-                    found=row[0];
+                    found=DesktopMatch(db);
+                    if(String.IsNullOrEmpty(found)) return State.Waiting;
                 }
                 else
                 {
@@ -105,6 +127,7 @@ sealed class DispatchReceipt
                 }
                 var status=db.Query("SELECT status FROM thread_turns WHERE thread_id=? AND turn_id=? LIMIT 1",chat,found);
                 if(status.Count==0 || Preferences.Privacy || ChatData.Owner()!=owner) return State.Waiting;
+                Found=found;
                 if(TurnEvidence.Paused(status[0][0])) return State.Paused;
                 if(status[0][0]=="failed")
                     return TurnEvidence.LimitReached(db,chat,found)?State.Limit:State.Failed;

@@ -25,10 +25,12 @@ sealed class DeskStatus
     public string Title="", Detail="", Reason="", Elapsed="";
     public bool Announce;
 
+    static string Count(int n) {return n<=99?n.ToString():"99+";}
     public string Label
     {
         get
         {
+            if(Waiting>0 && Running>0) return String.Format(Ux.L("待答{0} · 跑{1}","? {0}  ·  ▶ {1}","待{0} · 実行{1}","대기{0} · 실행{1}"),Count(Waiting),Count(Running));
             switch(Phase)
             {
                 case DeskPhase.Running: return Ui.T("进行中","Running")+"  "+Running;
@@ -83,7 +85,7 @@ sealed class DeskStatus
 sealed class DeskTracker
 {
     readonly HashSet<string> active=new HashSet<string>();
-    readonly HashSet<string> pending=new HashSet<string>();
+    readonly Dictionary<string,DateTime> pending=new Dictionary<string,DateTime>();
     string owner="";
     bool cross;
     long until;
@@ -161,7 +163,7 @@ sealed class DeskTracker
         var visible=rows.Where(r=>r.Row.Owner==current && (includeOther || all || !r.Row.Local)).ToList();
         Func<TaskEntry,bool> notify=e=>includeOther || !e.Row.Local;
         var running=visible.Where(e=>e.Running).OrderByDescending(e=>e.Warning!="").ToList();
-        var waiting=visible.Where(e=>e.Waiting).OrderByDescending(notify).ToList();
+        var waiting=visible.Where(e=>e.Waiting).OrderByDescending(notify).ThenBy(e=>QuietRequest.Muted(current,e.Pending.Key)).ToList();
         var ends=visible.Where(e=>!e.Running && !e.Waiting && (e.Paused || e.Category=="failed" || e.Category=="done")).ToList();
         // Keep the exact observed turn. Never infer success from a disappearing
         // spinner, a previous turn's final reply, a missing row or a quiet log.
@@ -177,14 +179,23 @@ sealed class DeskTracker
                 !ends.Any(e=>e.Key==key && (showEnd || e.Paused))) recent.Remove(key);
         var saved=ends.Where(e=>recent.ContainsKey(e.Key)).OrderByDescending(e=>recent[e.Key]).ToList();
 
-        bool fresh=waiting.Any(e=>notify(e) && !pending.Contains(e.Pending.Key));
+        bool fresh=false;
+        var stamp=QuietRequest.Now;
+        foreach(var e in waiting.Where(notify))
+        {
+            var key=e.Pending.Key;
+            if(String.IsNullOrEmpty(key))continue;
+            var until=QuietRequest.Until(current,key);
+            DateTime last;
+            if(stamp<until || pending.TryGetValue(key,out last) && last>=until)continue;
+            pending[key]=stamp;fresh=true;
+        }
+        if(pending.Count>1024)foreach(var k in pending.OrderBy(p=>p.Value).Take(pending.Count-896).Select(p=>p.Key).ToList())pending.Remove(k);
         bool warning=running.Any(e=>notify(e) && e.Warning!="" && !issues.Contains(e.Key+"#"+e.Warning));
         active.Clear();
-        pending.Clear();
         issues.Clear();
         foreach(var e in running.Concat(waiting))
             if(e.Row.State=="inProgress" && e.Row.Turn!="") active.Add(e.Key);
-        foreach(var e in waiting) pending.Add(e.Pending.Key);
         foreach(var e in running) if(e.Warning!="") issues.Add(e.Key+"#"+e.Warning);
         var status=new DeskStatus{CurrentOnly=!includeOther && !all,Running=running.Count,Waiting=waiting.Count,
             Announce=fresh || warning,Done=saved.Count(e=>e.Category=="done"),
@@ -193,7 +204,7 @@ sealed class DeskTracker
 
         if(waiting.Count>0 || list && running.Count>0 || warning || !ends.Any(e=>e.Key==bannerKey))
             bannerKey="";
-        if(waiting.Count>0 && (!list || running.Count==0 || fresh))
+        if(waiting.Count>0)
         {
             var e=waiting[0];
             status.Phase=DeskPhase.Waiting;
@@ -218,6 +229,7 @@ sealed class DeskTracker
         if(running.Count==0)
         {
             if(saved.Count>0 && saved[0].Paused) status.Phase=DeskPhase.Paused;
+            else if(visible.Any(e=>e.Unconfirmed && e.SecondsQuiet>=0 && e.SecondsQuiet<=86400)) status.Phase=DeskPhase.Checking;
             return status;
         }
         var top=running[0];

@@ -18,8 +18,8 @@ using Microsoft.Win32;
 // account. The user confirms twice and no network operation runs at startup.
 static class Upgrade
 {
-    internal const string Installer="MewRelay-Setup-x64.exe",ListName="SHA256SUMS.txt";
-    const string Source="https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v";
+    internal const string Installer="MewRelay-Background-Setup-x64.exe",ListName="SHA256SUMS.txt";
+    const string Source="https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/";
     const int MaxSetup=32*1024*1024,MaxList=16384;
 
     [DataContract] internal sealed class Asset
@@ -38,15 +38,15 @@ static class Upgrade
         [DataMember(IsRequired=true)] public bool prerelease {get;set;}
         [DataMember(IsRequired=true)] public Asset[] assets {get;set;}
     }
-    internal static string Url(Version version,string name) {return Source+version+"/"+name;}
+    internal static string Url(Version version,string name) {return Source+ChannelRelease.Tag(version)+"/"+name;}
     internal static Asset[] Assets(byte[] data,Version version)
     {
         if(data==null || data.Length>131072 || version==null) throw new InvalidDataException();
         Metadata info;
         using(var stream=new MemoryStream(data,false))
             info=(Metadata)new DataContractJsonSerializer(typeof(Metadata)).ReadObject(stream);
-        if(info==null || info.prerelease || info.draft || info.tag_name!="v"+version ||
-            ReleaseCheck.ReleaseTag(info.html_url)!=version || info.assets==null) throw new InvalidDataException();
+        if(info==null || info.prerelease!=Edition.Background || info.draft || info.tag_name!=ChannelRelease.Tag(version) ||
+            !String.Equals(info.html_url,ChannelRelease.Address(version),StringComparison.OrdinalIgnoreCase) || info.assets==null) throw new InvalidDataException();
         var list=new List<Asset>();
         foreach(string name in new[]{ListName,Installer})
         {
@@ -87,7 +87,7 @@ static class Upgrade
             String.Equals("sha256:"+lines[0].Substring(0,64),asset.digest,StringComparison.OrdinalIgnoreCase);
     }
 
-    static byte[] Read(HttpWebRequest request,int limit,int redirects)
+    internal static byte[] Read(HttpWebRequest request,int limit,int redirects)
     {
         using(var response=(HttpWebResponse)request.GetResponse())
         {
@@ -152,7 +152,7 @@ static class Upgrade
     }
     static Asset[] Manifest(Version version)
     {
-        try {return Assets(Read(ReleaseCheck.Request(true),131072,0),version);}
+        try {return Assets(Read(ChannelRelease.Request(version),131072,0),version);}
         catch(WebException ex)
         {
             var response=ex.Response as HttpWebResponse;
@@ -163,7 +163,7 @@ static class Upgrade
             }
             else if(ex.Status==WebExceptionStatus.TrustFailure || ex.Status==WebExceptionStatus.SecureChannelFailure) throw;
         }
-        var request=Download("https://github.com/Chriscamellia/MewRelay-for-Codex/releases/expanded_assets/v"+version);
+        var request=Download("https://github.com/Chriscamellia/MewRelay-for-Codex/releases/expanded_assets/"+ChannelRelease.Tag(version));
         request.Accept="text/html";
         return Published(Read(request,262144,0),version);
     }
@@ -179,7 +179,7 @@ static class Upgrade
         return exe;
     }
 
-    static string Folder {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+    internal static string Folder {get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "MewRelay","Updates");}}
     static bool Plain(string path)
     {
@@ -211,6 +211,7 @@ static class Upgrade
     internal static void CleanRestart(string arg)
     {
         if(!IsUpdateNotice(arg)) return;
+        DeferredMark.Complete(arg);
         Task.Run(async()=>
         {
             try
@@ -231,57 +232,44 @@ static class Upgrade
     {
         if(MessageBox.Show(Ui.T("打开项目的 GitHub 发布页？","Open the project's GitHub releases page?"),
             "MewRelay",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes)
-            Process.Start(new ProcessStartInfo(ReleaseCheck.Page){UseShellExecute=true});
+            Process.Start(new ProcessStartInfo(ChannelRelease.Page){UseShellExecute=true});
     }
 
     internal static async Task Offer(Version version,Relay item)
     {
-        if(version==null || version<=new Version(Diagnostics.Version.ToString(3)) || item.IsDisposed) return;
-        if(!Installed()) {Browser();return;}
-        if(LinkedCodex.SessionInUse)
+        if(version==null || version<=new Version(Diagnostics.Version.ToString(3)) || item.IsDisposed)return;
+        if(!Installed()){Browser();return;}
+        if(DeferredMark.Pending)
         {
-            MessageBox.Show(Ui.T("后台连接使用中。请保存工作、完全退出 Codex，再安装更新。",
-                "Background connection in use. Save your work and quit Codex before updating."),"MewRelay");
+            MessageBox.Show(Ux.L("已有待更新安装包。可从「连接与更新」取消。","An update is staged. Cancel it from Connections.","更新準備済みです。接続と更新から取り消せます。","업데이트가 준비됐습니다. 연결 및 업데이트에서 취소하세요."),"MewRelay");
             return;
         }
         if(MessageBox.Show(Ui.T("发现新版，下载并校验安装包？","Download and verify the new installer?")+
-            "\n\nMewRelay  v"+version+"\nGitHub  ·  Chriscamellia/MewRelay-for-Codex","MewRelay",MessageBoxButtons.YesNo,
-            MessageBoxIcon.Information,MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
+            "\n\nMewRelay  "+ChannelRelease.Tag(version)+"\nGitHub  ·  Chriscamellia/MewRelay-for-Codex","MewRelay",MessageBoxButtons.YesNo,
+            MessageBoxIcon.Information,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
         string path=null;
         try
         {
             item.UpdateMessage=Ui.T("正在下载并校验…","Downloading and verifying…");
             byte[] installer=await Task.Run(()=>Fetch(version));
-            if(item.IsDisposed || Relay.Current==null) return;
-            if(!Relay.Current.CanUpdate)
-            {
-                MessageBox.Show(Ui.T("请先完成中转和发送，清空暂存架并关闭输入窗口，再检查更新。",
-                    "Finish active transfers and turns, clear the shelf and close prompt editors before updating."),"MewRelay");
-                return;
-            }
+            if(item.IsDisposed || Relay.Current==null)return;
             var parent=Directory.CreateDirectory(Path.GetDirectoryName(Folder));
-            if(!Plain(parent.FullName) || !Plain(Directory.CreateDirectory(Folder).FullName)) throw new InvalidDataException();
+            if(!Plain(parent.FullName) || !Plain(Directory.CreateDirectory(Folder).FullName))throw new InvalidDataException();
             path=Path.Combine(Folder,"relay-"+Guid.NewGuid().ToString("N")+".exe");
-            using(var output=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None))
-                output.Write(installer,0,installer.Length);
+            using(var output=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None))output.Write(installer,0,installer.Length);
             using(var file=File.Open(path,FileMode.Open,FileAccess.Read,FileShare.Read))
             using(var original=new MemoryStream(installer,false))
             {
                 string hash=Digest(original);
-                if(Digest(file)!=hash || !Expected(path,version)) throw new InvalidDataException();
-                if(MessageBox.Show(Ui.T("已核对 GitHub 的版本和 SHA-256。现在关闭 MewRelay 并安装？固定预览会收起。",
-                    "GitHub version and SHA-256 match. Close MewRelay and install? Pinned previews will close.")+
-                    "\n\nMewRelay  v"+version+"\nSHA-256  "+hash,"MewRelay",MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Information,MessageBoxDefaultButton.Button2)!=DialogResult.Yes) return;
-                var app=Relay.Current;
-                if(app==null || !app.CanUpdate || !Installed()) throw new InvalidOperationException();
-                using(var start=Process.Start(new ProcessStartInfo(path,"/S /RELAYUPDATE=1"){
-                    WorkingDirectory=Folder,UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden}))
-                {
-                    if(start==null || start.WaitForExit(180)) throw new IOException();
-                }
+                if(Digest(file)!=hash || !Expected(path,version))throw new InvalidDataException();
+                if(MessageBox.Show(Ux.L("已核对版本和 SHA-256。下次完全退出再手动打开喵传时安装？当前任务会继续。可在「连接与更新」取消。",
+                    "Version and SHA-256 match. Install on the next manual launch after quitting MewRelay? Tasks continue. Cancel in Connections.",
+                    "検証済みです。終了後、次の手動起動時に更新しますか？接続と更新で解除できます。",
+                    "검증 완료. 종료 후 다음 수동 실행 때 설치할까요? 작업은 계속됩니다. 연결에서 취소할 수 있습니다.")+
+                    "\n\nMewRelay  "+ChannelRelease.Tag(version)+"\nSHA-256  "+hash,"MewRelay",MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+                if(item.IsDisposed || !Installed() || !DeferredMark.Save(path,version,hash))throw new InvalidDataException();
                 path=null;
-                app.ExitForUpdate();
             }
         }
         catch
@@ -289,25 +277,17 @@ static class Upgrade
             if(!item.IsDisposed)
             {
                 MessageBox.Show(Ui.T("下载、校验或启动失败。没有继续升级，请在发布页核对。",
-                    "Download, verification or launch failed. Check the release page."),"MewRelay",
-                    MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                    "Download, verification or launch failed. Check the release page."),"MewRelay",MessageBoxButtons.OK,MessageBoxIcon.Warning);
                 Browser();
             }
         }
-        finally {if(path!=null) Remove(path);}
+        finally {if(path!=null)Remove(path);}
     }
 }
 
+#if RELAY_TESTS
 partial class Relay
 {
-    internal void ExitForUpdate()
-    {
-        dismiss=true;
-        Close();
-    }
-    internal bool CanUpdate
-    {
-        get {return Ready && !LinkedCodex.SessionInUse && !PromptDispatch.Busy && !loading && waiting==null && String.IsNullOrEmpty(payload) && shelf.Count==0 &&
-            !editors.Values.Any(x=>!x.IsDisposed) && !IsDisposed;}
-    }
+    internal void ExitForUpdate() {dismiss=true;Close();}
 }
+#endif

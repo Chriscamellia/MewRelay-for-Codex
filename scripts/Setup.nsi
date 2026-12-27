@@ -2,15 +2,15 @@ Unicode true
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
-BrandingText "MewRelay 1.2.3 · Background replies"
+BrandingText "MewRelay 1.3.0 · Background replies"
 Name "MewRelay for Codex · Background"
 OutFile "..\dist\MewRelay-Background-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\MewRelay"
-VIProductVersion "1.2.3.0"
+VIProductVersion "1.3.0.0"
 VIAddVersionKey "ProductName" "MewRelay for Codex"
-VIAddVersionKey "ProductVersion" "1.2.3"
+VIAddVersionKey "ProductVersion" "1.3.0"
 VIAddVersionKey "FileDescription" "MewRelay for Codex · Windows x64"
-VIAddVersionKey "FileVersion" "1.2.3"
+VIAddVersionKey "FileVersion" "1.3.0"
 VIAddVersionKey "LegalCopyright" "2026 MewRelay contributors"
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
@@ -45,12 +45,12 @@ VIAddVersionKey "LegalCopyright" "2026 MewRelay contributors"
 
 LangString WelcomeTitle ${LANG_ENGLISH} "Codex (MewRelay) desktop shortcut"
 LangString WelcomeTitle ${LANG_SIMPCHINESE} "Codex (MewRelay) 后台回复桌面入口"
-LangString WelcomeCopy ${LANG_ENGLISH} "Optional edition. Updates MewRelay in place. Only the new shortcut relays desktop messages locally. Your regular Codex shortcut stays unchanged."
-LangString WelcomeCopy ${LANG_SIMPCHINESE} "可选后台版会原位更新喵传。从新入口启动后，桌面通信经喵传在本机转发。原 Codex 快捷方式保持不变。"
+LangString WelcomeCopy ${LANG_ENGLISH} "Optional in-place update. Background replies require Pro activation. Only the new shortcut relays messages locally. Your Codex shortcut stays unchanged."
+LangString WelcomeCopy ${LANG_SIMPCHINESE} "选装版会原位更新喵传。后台收发需要激活 Pro。仅新入口在本机转发消息，原 Codex 快捷方式保持不变。"
 LangString ReadyTitle ${LANG_ENGLISH} "Background replies are installed"
 LangString ReadyTitle ${LANG_SIMPCHINESE} "后台回复版已安装"
-LangString ReadyCopy ${LANG_ENGLISH} "Quit Codex fully when your work is saved. Open Codex (MewRelay). When the control center says Connected, send from a pinned bubble or the kitten while viewing another chat. Use the original shortcut for ordinary mode."
-LangString ReadyCopy ${LANG_SIMPCHINESE} "保存工作并完全退出 Codex。打开 Codex (MewRelay)，管理台显示「已连接」后就能最小化，也能在看其他聊天时用气泡或小猫回复。要用普通模式，请退出 Codex 后用原图标启动。"
+LangString ReadyCopy ${LANG_ENGLISH} "Import your Pro license in the control center. When work is saved, quit Codex and open Codex (MewRelay). Once connected, reply from a preview or the kitten. The original shortcut still works without Pro."
+LangString ReadyCopy ${LANG_SIMPCHINESE} "在管理台导入 Pro 授权。任务结束后，保存工作并完全退出 Codex，再打开 Codex (MewRelay)。显示「已连接」后就能从气泡或小猫回复。原 Codex 入口无需激活。"
 LangString LaunchLabel ${LANG_ENGLISH} "Start Codex with MewRelay now"
 LangString LaunchLabel ${LANG_SIMPCHINESE} "现在用喵传启动 Codex"
 LangString CoreTitle ${LANG_ENGLISH} "MewRelay and Start menu shortcut"
@@ -76,15 +76,15 @@ LangString DesktopHelp ${LANG_SIMPCHINESE} "另外在桌面放置一个喵传管
 LangString WelcomeTitle ${LANG_TRADCHINESE} "Codex (MewRelay) 背景回覆桌面捷徑"
 LangString WelcomeTitle ${LANG_JAPANESE} "Codex (MewRelay) のデスクトップショートカット"
 LangString WelcomeTitle ${LANG_KOREAN} "Codex (MewRelay) 바탕 화면 바로 가기"
-LangString WelcomeCopy ${LANG_TRADCHINESE} "選用版會更新喵傳。從新捷徑啟動後，桌面訊息由喵傳在本機轉送。原 Codex 捷徑不變。"
-LangString WelcomeCopy ${LANG_JAPANESE} "オプション版は MewRelay を更新します。新しいショートカットはローカルで通信を中継します。既存の Codex は変更しません。"
-LangString WelcomeCopy ${LANG_KOREAN} "선택 버전은 MewRelay를 업데이트합니다. 새 바로 가기로 실행하면 메시지를 로컬에서 전달합니다. 기존 Codex 바로 가기는 유지됩니다."
+LangString WelcomeCopy ${LANG_TRADCHINESE} "選裝版會更新喵傳。背景收發需要啟用 Pro。只有新捷徑會在本機轉送訊息，原 Codex 捷徑不變。"
+LangString WelcomeCopy ${LANG_JAPANESE} "上書き更新です。バックグラウンド返信には Pro 認証が必要です。新しいショートカットのみローカルで通信を中継し、既存の Codex は変更しません。"
+LangString WelcomeCopy ${LANG_KOREAN} "선택 설치로 기존 앱을 업데이트합니다. 백그라운드 답장에는 Pro 인증이 필요합니다. 새 바로 가기만 로컬로 메시지를 전달하며 기존 Codex 바로 가기는 유지됩니다."
 LangString ReadyTitle ${LANG_TRADCHINESE} "背景回覆版已安裝"
 LangString ReadyTitle ${LANG_JAPANESE} "バックグラウンド返信をインストールしました"
 LangString ReadyTitle ${LANG_KOREAN} "백그라운드 답변 버전 설치 완료"
-LangString ReadyCopy ${LANG_TRADCHINESE} "儲存工作並完全結束 Codex。從 Codex (MewRelay) 啟動，看到「已連接」即可在最小化時回覆。使用原捷徑可回到一般模式。"
-LangString ReadyCopy ${LANG_JAPANESE} "Codex を完全に終了し、Codex (MewRelay) から起動します。接続後は最小化して返信できます。通常の起動には元のショートカットを使います。"
-LangString ReadyCopy ${LANG_KOREAN} "Codex를 완전히 종료하고 Codex (MewRelay)를 시작하세요. 연결되면 최소화해서 답변할 수 있습니다. 일반 모드는 기존 바로 가기에서 실행하세요."
+LangString ReadyCopy ${LANG_TRADCHINESE} "請在管理台匯入 Pro 授權。工作結束後儲存並完全結束 Codex，再開啟 Codex (MewRelay)。連線後即可從氣泡或小貓回覆。原 Codex 捷徑無須啟用。"
+LangString ReadyCopy ${LANG_JAPANESE} "管理画面で Pro ライセンスを読み込みます。作業を保存して Codex を終了し、Codex (MewRelay) から起動してください。接続後はプレビューから返信できます。元のショートカットに認証は不要です。"
+LangString ReadyCopy ${LANG_KOREAN} "관리 화면에서 Pro 인증 파일을 가져오세요. 작업을 저장하고 Codex를 완전히 종료한 후 Codex (MewRelay)를 실행하세요. 연결되면 미리 보기에서 답장할 수 있습니다. 기존 바로 가기에는 인증이 필요하지 않습니다."
 LangString LaunchLabel ${LANG_TRADCHINESE} "現在用喵傳啟動 Codex"
 LangString LaunchLabel ${LANG_JAPANESE} "今すぐ MewRelay で Codex を起動"
 LangString LaunchLabel ${LANG_KOREAN} "지금 MewRelay로 Codex 시작"
@@ -249,8 +249,50 @@ Var Retries
     ${EndIf}
 !macroend
 
+; Check the entire existing payload before replacing any file. A previous
+; process or scanner can keep a file locked just after the mutex closes.
+; OPEN_EXISTING never truncates it. Never follow a payload reparse point.
+!macro CheckPayload Name
+    StrCpy $6 "$INSTDIR\${Name}"
+    System::Call 'kernel32::GetFileAttributesW(w r6) i.r5'
+    ${If} $5 != -1
+        IntOp $5 $5 & 0x410
+        ${If} $5 != 0
+            SetErrorLevel 3
+            Abort
+        ${EndIf}
+        System::Call 'kernel32::CreateFileW(w r6, i 0x40000000, i 7, p 0, i 3, i 0x200000, p 0) p.r5'
+        ${If} $5 == -1
+            Goto payload_locked
+        ${EndIf}
+        System::Call 'kernel32::CloseHandle(p r5)'
+    ${EndIf}
+!macroend
+
+Function CheckFiles
+    reset_payload:
+    StrCpy $Retries 10
+    check_payload:
+    !insertmacro CheckPayload "MewRelay.exe"
+    !insertmacro CheckPayload "Uninstall.exe"
+    !insertmacro CheckPayload "LICENSE"
+    !insertmacro CheckPayload "QUICKSTART.txt"
+    ClearErrors
+    Return
+    payload_locked:
+    IntOp $Retries $Retries - 1
+    ${If} $Retries > 0
+        Sleep 120
+        Goto check_payload
+    ${EndIf}
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(CloseFirst)" /SD IDCANCEL IDRETRY reset_payload
+    SetErrorLevel 4
+    Abort
+FunctionEnd
+
 Section "$(CoreTitle)" SecCore
     SectionIn RO
+    Call CheckFiles
     SetOutPath "$INSTDIR"
     File "..\build\MewRelay.exe"
     File "..\LICENSE"
@@ -265,7 +307,7 @@ Section "$(CoreTitle)" SecCore
         ${EndIf}
     ${EndIf}
     WriteRegStr HKCU "${APPKEY}" "DisplayName" "MewRelay for Codex"
-    WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "1.2.3"
+    WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "1.3.0"
     WriteRegStr HKCU "${APPKEY}" "Publisher" "MewRelay contributors"
     WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "$INSTDIR\MewRelay.exe"
@@ -325,6 +367,25 @@ Section -Options
         IfErrors upgrade_error
     ${ElseIf} $AutoUpgrade == "1"
         IfErrors upgrade_error
+        ${GetParameters} $2
+        ClearErrors
+        ${GetOptions} $2 "/DEFERLINK=" $3
+        ${IfNot} ${Errors}
+        ${AndIf} $3 == "1"
+            Exec '"$INSTDIR\MewRelay.exe" --linked-codex --updated=$EXEFILE'
+            IfErrors upgrade_error
+            Goto upgrade_done
+        ${EndIf}
+        ${GetParameters} $2
+        ClearErrors
+        ${GetOptions} $2 "/DEFEROPEN=" $3
+        ${IfNot} ${Errors}
+        ${AndIf} $3 == "1"
+            Exec '"$INSTDIR\MewRelay.exe" --controls --updated=$EXEFILE'
+            IfErrors upgrade_error
+            Goto upgrade_done
+        ${EndIf}
+        ClearErrors
         Exec '"$INSTDIR\MewRelay.exe" --updated=$EXEFILE'
         IfErrors upgrade_error
         Goto upgrade_done
@@ -397,6 +458,7 @@ Function .onInit
         ${AndIf} $4 != "1.2.1.0"
         ${AndIf} $4 != "1.2.2.0"
         ${AndIf} $4 != "1.2.3.0"
+        ${AndIf} $4 != "1.3.0.0"
             SetErrorLevel 3
             Abort
         ${EndIf}

@@ -104,7 +104,7 @@ sealed partial class TipCard
     }
     ChatRef ResolveTarget(Relay relay)
     {
-        if(!Interactive || !relay.Ready || Preferences.Privacy) return null;
+        if(!Interactive || !relay.Ready || Preferences.Privacy || info.SharedTitle) return null;
         var r=DeskTarget;
         if(r==null) r=Catalog.List(relay.MayReadLocal,info.OwnerKey).SingleOrDefault(c=>c.Id==info.ChatId);
         if(r==null || r.Owner!=info.OwnerKey || r.Id!=info.ChatId || !Catalog.Valid(r,relay.MayReadLocal)) return null;
@@ -113,6 +113,7 @@ sealed partial class TipCard
     void TipAction(int key)
     {
         var app=Relay.Current;
+        if(info!=null && info.SharedTitle && key>=10 && key<=14) {PickMatch();return;}
         if(key==10)
         {
             if(choosing && picked.Count>0) {TransferSlice(null,false);return;}

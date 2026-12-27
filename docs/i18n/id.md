@@ -10,11 +10,13 @@ Arahkan penunjuk ke judul percakapan di bilah sisi Codex untuk membaca pesan tan
 
 ChatRelay kini bernama MewRelay for Codex. Simpan draf, tutup aplikasi lama, lalu jalankan `MewRelay-Setup-x64.exe` untuk mempertahankan pengaturan dan favorit terenkripsi. Klik ikon di baki sistem untuk membuka pengaturan, atau klik kanan untuk mengakses hingga enam pintasan. Daftar tugas kucing menggunakan akses riwayat lokal yang sama dengan pusat aktivitas. Setelah berganti akun, klik judul tugas untuk melihat perkembangannya.
 
-### [Unduhan opsional · Balas di latar belakang](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.2.3-background.1)
+> Fitur dasar dan perbaikan versi 1.3 gratis. Fitur lanjutan serta pesan latar belakang pada edisi opsional memerlukan Pro. Impor lisensi luring untuk profil Windows ini di pengaturan. Beralih akun Codex tidak memengaruhi aktivasi. [Pro](../activation.md)
+
+### [Unduhan opsional · Balas di latar belakang](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1)
 
 Kirim pesan dan jawaban dari pratinjau saat jendela Codex diminimalkan atau saat Anda membuka percakapan lain. Pemasang memperbarui MewRelay. Keluar sepenuhnya dari Codex, lalu jalankan **Codex (MewRelay)** untuk meneruskan pesan secara lokal. Pintasan lama tetap tersedia.
 
-### v1.1.2 · Berpindah akun dan membalas dari pratinjau
+### v1.3.0 · Berpindah akun dan membalas dari pratinjau
 
 1. Pasang aplikasi atau ekstrak ZIP dan jalankan `MewRelay.exe`. Sebelum memperbarui, selesaikan transfer dan tutup versi lama dari baki sistem.
 2. Seret judul obrolan ke kanan. Pilih tautan, Markdown, satu atau lima putaran terakhir, ringkasan tugas, atau berkas yang diubah. Setelah dilepas, tetikus bisa langsung digerakkan. Jika judul sama, periksa tanggal dan ruang kerja.

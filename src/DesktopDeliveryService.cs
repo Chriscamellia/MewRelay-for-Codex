@@ -8,6 +8,7 @@ sealed class DesktopDeliveryService
 {
     readonly Func<string,object,Task<object>> call;
     readonly DesktopQuestions questions;
+    internal readonly DesktopEvents Events=new DesktopEvents();
     readonly ConcurrentDictionary<string,byte> sending=new ConcurrentDictionary<string,byte>();
     internal Func<ChatQuestion,Task<bool>> Answer;
     internal DesktopDeliveryService(Func<string,object,Task<object>> rpc,DesktopQuestions pending)
@@ -34,6 +35,8 @@ sealed class DesktopDeliveryService
     }
     internal async Task<DesktopReply> Accept(DesktopMessage request)
     {
+        if(!ProAccess.Recheck())return Result("locked");
+        if(request!=null && request.Action=="pulse")return Events.Poll(request);
         if(request==null || request.Owner==null || request.Owner.Length!=64 ||
             !ValidId(request.Chat) || String.IsNullOrEmpty(request.Turn) || request.Turn.Length>160)
             return Result("changed");
@@ -76,6 +79,7 @@ sealed class DesktopDeliveryService
             }
             if(!queue && !native && Object.Equals(Wire.Field(read,"thread","canAcceptDirectInput"),false)) return Result("busy");
             if(!await Verify(request.Owner) || !request.Matches(Resolve(request))) return Result("changed");
+            if(!ProAccess.Recheck())return Result("locked");
             submitted=true;
             if(native)
                 return Result(await Answer(target.Question)?"replied":"changed");

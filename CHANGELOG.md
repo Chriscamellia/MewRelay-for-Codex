@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.3.0-background.1 · 2026-12-27 · Optional Windows download
+
+**Optional pre-release. Background replies require Pro starting with this version.** If you use background messaging, obtain your offline license before upgrading. Prefer basic tools? [Get the standard build](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0). The two editions install in the same location and share one Windows profile.
+
+**选装后台版。1.3 起后台收发需要 Pro。** 依赖旧后台版收发的用户请先获得离线授权，再决定是否升级。只需基础功能请用[普通版](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0)。两个版本共用安装位置和同一 Windows 用户的授权。
+
+[Background installer](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v1.3.0-background.1/MewRelay-Background-Setup-x64.exe) · [SHA-256](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v1.3.0-background.1/SHA256SUMS.txt) · [Activation / 离线激活](https://github.com/Chriscamellia/MewRelay-for-Codex/blob/v1.3.0-background.1/docs/activation.md) · [Setup / 连接说明](https://github.com/Chriscamellia/MewRelay-for-Codex/blob/v1.3.0-background.1/docs/background-replies.md)
+
+1. Save drafts, finish tasks and fully quit Codex and MewRelay. Run the optional setup and import the license in General → Offline activation.
+2. Open **Codex (MewRelay)**. Check Connections before switching windows. A running ordinary session is never attached.
+3. 先保存草稿，等任务结束后完全退出 Codex 和喵传。运行选装安装包，在「通用设置 → 离线激活」导入文件。
+4. 用 **Codex (MewRelay)** 启动，核对「连接与更新」。平时从原图标启动仍可使用普通模式。
+
+Connected sessions report turn-specific events. The optional updater stays on this pre-release channel. The standard updater skips this build.
+
+后台状态会按聊天和轮次核对，联动中断时显示可核实的本机记录。后台版今后单独检查选装渠道，普通版不会自动安装本包。
+
+### Highlights / 本次升级
+
+- **Free fixes.** Pending and running counts can coexist. Pauses, questions and stale signals stay distinct. Match decoded messages and Windows paths. Check a destination before advancing its own transfer checkpoint. Ambiguous and late receipts do not trigger retries.
+- **Cross-account handoff.** Under the same Windows user, stage authorized, readable local text before switching or enable cross-account previews after switching and search for it. A drop creates a draft. Links still require access.
+- **Pro tools.** Attention with snooze, Outbox with session draft recovery, last-turn comparison and undo, deep search, reading changes, a switch checklist, related files and subtasks, and on-demand usage reminders.
+- **Try it safely.** Practice with two fictional chats. Check signals or prepare a verified update for a future manual launch. Save any drafts and finish tasks before exiting.
+- **免费修复**　小猫同时显示待答和运行数量，区分暂停、等待和信号过期。快查可匹配转义中文与 Windows 路径。按接收方核对进度。送达未确认时不会自动补发。
+- **跨账号**　同一 Windows 用户下，有权使用且本机可读的聊天，可先拖正文再换号，也可换号后开启跨账号预览，从本机搜索拖出。落点是草稿。链接沿用原来的访问权限。
+- **Pro 工具**　待我处理、延后提醒、发送记录、草稿找回、双向交接对照和撤回、精查、离开后的变化、换号前检查、文件关联和子任务、按需查询额度及提醒。
+- **上手与更新**　免登录练习使用虚构聊天。连接体检显示信号来源，可准备下次手动启动时更新。退出前请保存草稿并完成任务。
+
+License validation is offline and profile-specific. No checkout. Installers are unsigned Windows binaries. Source remains under MIT, including the earlier localization work by [@PPH110](https://github.com/PPH110) in [#3](https://github.com/Chriscamellia/MewRelay-for-Codex/pull/3).
+
+授权按 Windows 用户在本机验证，未接入支付。安装程序无 Windows 代码签名。源码与原有贡献保留 MIT 许可，感谢 [@PPH110](https://github.com/PPH110) 在 [#3](https://github.com/Chriscamellia/MewRelay-for-Codex/pull/3) 中的本地化贡献。
+
 ## 1.2.3-background.1 · 2026-12-27 · Optional Windows download
 
 - The first-run tray tip and three lines in the empty transfer guide now appear in Japanese and Korean. Thanks to [@PPH110](https://github.com/PPH110) for the translations and regression tests in [#3](https://github.com/Chriscamellia/MewRelay-for-Codex/pull/3), which resolves [#2](https://github.com/Chriscamellia/MewRelay-for-Codex/issues/2).

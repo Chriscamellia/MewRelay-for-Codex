@@ -21,6 +21,9 @@ MewRelay runs under your Windows user account. Use it on a trusted PC. Read and 
 | Cross-account sending | Off by default. A user can permit sending with the current login without a separate prompt for each local chat. Disabling cross-account previews resets that choice. Check workspace rules before continuing. Codex may send context to the model, use plan allowance, run tools and access the workspace. |
 | Permissions | Selecting an answer never grants system permission. MewRelay does not auto-approve keyboard, mouse, file or command requests. Unsupported privileged requests in a turn hosted by MewRelay are declined or may require returning to Codex. |
 | Network | Codex handles its own model traffic. Optional observation uses a configured loopback service. Manual update checks and downloads use the project's GitHub release, GitHub API and GitHub release asset host. MewRelay sends no chat text or GitHub credentials to the updater. No analytics or automatic diagnostic uploads. |
+| Pro activation | Offline RSA signature verification. The Windows profile protects a random device identifier. The application stores its signed grant under %USERPROFILE%\.mewrelay. The issuer key is excluded from these builds. Keep device codes, licenses and profile files private. [Details](docs/activation.md) |
+| Outbox and reading | Recoverable prompts and answers stay in process memory for up to one hour and 80 entries. Confirmed receipts release their draft fields. Revoking scope, changing the logged-in owner or using privacy mode clears affected recovery records. Pinned reading positions use hashed identifiers, timestamps and offsets inside the protected library. |
+| Quota | Only an explicit refresh queries the current Codex session. Reset reminders are session-only. Activation itself does not contact Codex. |
 | Updates | The installer is unsigned. The updater checks the expected repository and release, GitHub asset SHA-256, the checksum list and executable metadata. Matching hashes detect corruption. They cannot protect against a compromised publisher replacing all release assets. Use the public release page to compare downloads or build locally. |
 | Cleanup | Settings can remain in `HKCU\Software\ChatRelay`. Uninstalling can leave the encrypted library and user-created shortcuts. A failed installation can leave a downloaded installer in `%LOCALAPPDATA%\MewRelay\Updates`. |
 
@@ -30,6 +33,9 @@ Use synthetic examples in public issues. Never attach private chat screenshots, 
 
 ## 中文
 
+- Pro 授权仅离线验签。随机设备标识由 Windows 当前用户保护，签名授权与设备文件位于 %USERPROFILE%\.mewrelay。公开程序无签发私钥。设备码和授权文件请勿公开。[使用说明](docs/activation.md#简体中文)
+- 发送记录和可找回的草稿仅保存在内存中，最多 80 项，最长 1 小时。确认送达后释放对应草稿字段。切换登录、关闭预览权限或开启隐私模式时清理相应记录。阅读位置单独加密存入本机收藏库，保存哈希标识、时间和偏移量。
+- 额度页仅在主动刷新时查询当前 Codex 登录。到时提醒只限当前运行。
 - 预览和搜索通过只读方式查看本机记录。侧栏、选区和进度可能通过辅助功能或局部识别读取。程序不会在 Codex 聊天数据库里补写引用。只查看和分享你有权使用的资料。
 - 桌面提醒默认关闭。开启后，任务计数可包含本机其他登录的活跃任务。小猫和任务中心共用跨账号预览设置，自动展开列表可能在桌面上短暂显示可读聊天的标题。其他工作区的主动提醒另有开关。切换登录会清除原来的固定预览和编辑窗。主动放进暂存架的正文可以跨账号使用，最多 40 项，每项 30 分钟。共享屏幕前建议开启隐私模式。
 - 收藏正文、关注标记和增量记录保存在 `%LOCALAPPDATA%\ChatRelay\library.v1`，由当前 Windows 用户加密。同一 Windows 用户切换 ChatGPT 登录后仍可使用收藏。可以在收藏夹移除正文、在「隐私与账号」清空关注或送达记录。卸载可能保留加密库和注册表设置。
@@ -37,5 +43,5 @@ Use synthetic examples in public issues. Never attach private chat screenshots, 
 - 旧版菜单接收可能移动鼠标。它和兼容粘贴可能暂用系统剪贴板，历史工具可能保留副本。
 - 点击发送或按 Ctrl + Enter 会真实提交，可能消耗额度、使用工作区和调用工具。已排队的消息可能稍后才执行。关闭预览不会撤销消息。命令、文件和键鼠权限仍需在原客户端处理。
 - 可选的 **Codex (MewRelay)** 只为这次启动的进程设置 `CODEX_CLI_PATH`，调用 Windows 注册安装包里的 Codex。桌面通信会经过喵传进程内存，可能包含私密聊天、账号数据和工具输出。喵传不将转发内容记入日志，也不开网络监听端口。本机管道核对 Windows 用户、会话和程序路径，仅支持读取待答的非敏感问题、发送提示词、提交答案或明确排队。请只在可信电脑使用可信版本。完全退出 Codex 后用原图标启动即可停用。
-- 更新检查需要访问 GitHub，不会发送聊天正文或 GitHub 登录凭据。公开版无数字签名，程序核对版本和 SHA-256 并向你确认。校验能发现文件损坏，不能防止发布账号失陷后安装包和校验值一起被替换。中断升级时可能在 `%LOCALAPPDATA%\MewRelay\Updates` 留下安装包。
+- 更新检查需要访问 GitHub，不会发送聊天正文或 GitHub 登录凭据。公开安装程序没有 Windows 代码签名，程序核对版本和 SHA-256 并向你确认。校验能发现文件损坏，不能防止发布账号失陷后安装包和校验值一起被替换。中断升级时可能在 `%LOCALAPPDATA%\MewRelay\Updates` 留下安装包。
 - 公开反馈请使用虚构示例，删除姓名、聊天编号、文件路径、令牌和截图中的个人信息。

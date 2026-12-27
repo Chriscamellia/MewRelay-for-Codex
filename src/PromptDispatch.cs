@@ -139,6 +139,8 @@ static partial class PromptDispatch
     static void Validate(PromptTarget target,bool local,bool answer)
     {
         if(target==null || target.Row==null || !target.Valid(local,answer)) throw Changed();
+        if(!ProAccess.Recheck() && !DesktopDelivery.VisibleTarget(target.Row))
+            throw new InvalidOperationException(ProAccess.Locked+" · "+Ux.L("或在原窗口显示这条聊天","or show the chat in Codex","または元のチャットを開く","또는 원래 채팅 열기"));
     }
     static object[] TextParts(string message) {return (object[])Wire.Input(message);}
     internal static Task<Result> Submit(PromptTarget target,string text,bool answer,bool localAllowed,bool queueOnly=false,DispatchReceipt receipt=null)

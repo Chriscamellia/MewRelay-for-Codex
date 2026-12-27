@@ -48,6 +48,8 @@ partial class Relay
     {
         if(session.ElapsedMilliseconds<sweep || busy || previewing) return;
         sweep=session.ElapsedMilliseconds+2000;
+        Outbox.Housekeeping(MayReadLocal);
+        UsageTick();
         if(shelf.Expire(DateTime.UtcNow))
         {
             if(staged!=null && !shelf.Has(staged)) Reset();
@@ -104,7 +106,7 @@ partial class Relay
     internal async Task<bool> Export(Control origin,IList<ShelfItem> entries,string value,bool complete,bool reviewedMask=false)
     {
         if(!Ready || entries.Count==0 || String.IsNullOrWhiteSpace(value) ||
-            entries.Any(i=>!shelf.Has(i) || i.Expires<=DateTime.UtcNow)) return false;
+            entries.Any(i=>!shelf.Has(i) || i.Expires<=DateTime.UtcNow || i.Draft.Restricted && !PermitLocal)) return false;
         var question=entries.FirstOrDefault(i=>i.NeedsReview);
         var check=Review.Inspect(value);
         if(question!=null && (!reviewedMask || complete || check.Safe!=value || check.Masked!=value))
@@ -132,9 +134,14 @@ partial class Relay
             if(!complete) return true;
             var point=Cursor.Position;
             var target=Native.GetForegroundWindow();
+            bool track=entries.Any(x=>x.Draft.Mark!=null);
+            var atDrop=track && Native.IsChat(target)?Task.Run(()=>Destination.Current(MayReadLocal)):null;
             bool delivered=await DropVisible(target,point,value,false);
             if(IsDisposed || Preferences.Privacy) return false;
-            if(!delivered || !Delivered(entries))
+            var targetRow=delivered && atDrop!=null?await atDrop:null;
+            if(targetRow!=null && !DesktopDelivery.VisibleTarget(targetRow))targetRow=null;
+            if(IsDisposed || Preferences.Privacy)return false;
+            if(!delivered || Native.GetForegroundWindow()!=target || !Delivered(entries,targetRow))
             {
                 foreach(var i in entries) if(shelf.Has(i)) i.Pending=true;
                 Hint(Ui.T("核对后在暂存架点「已送达」","Review, then confirm on shelf"));
@@ -149,9 +156,11 @@ partial class Relay
         }
     }
 
-    internal bool Delivered(IList<ShelfItem> entries)
+    internal bool Delivered(IList<ShelfItem> entries,ChatRef recipient=null)
     {
-        if(!shelf.Confirm(entries)) return false;
+        if(Preferences.Privacy || entries.Any(x=>x.Draft.Restricted && !MayReadLocal) || entries.Any(x=>x.Draft.Mark!=null) && (recipient==null || !Catalog.Valid(recipient,MayReadLocal)))return false;
+        if(!shelf.Confirm(entries,recipient)) return false;
+        Outbox.Placed(recipient);
         if(entries.Contains(staged)) {ClearItem();Hide();}
         ShelfChanged();
         return true;
@@ -184,6 +193,7 @@ partial class Relay
 
     void CloseWorkspaces()
     {
+        if(work!=null && !work.IsDisposed)work.Close();
         if(desk!=null && !desk.IsDisposed) desk.Close();
         foreach(var w in editors.Values.ToList()) w.Close();
         if(finder!=null && !finder.IsDisposed) finder.Close();

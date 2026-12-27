@@ -10,13 +10,13 @@ sealed class RelayDraft
 {
     internal const int Max=8*1024*1024;
     internal string Text,Title;
-    internal ChatRef Source;
+    internal ChatRef Source,Recipient;
     internal ChatRef Context {get;set;}
     internal ShareKind Kind;
     internal Receipt Mark;
     internal SharedLink Shared {get;set;}
     internal int Turns;
-    internal bool Restricted {get {return (Source!=null && Source.Local) || (Context!=null && Context.Local);}}
+    internal bool Restricted {get {return (Source!=null && Source.Local) || (Context!=null && Context.Local) || (Recipient!=null && Recipient.Local);}}
     internal bool IsLink {get{return Kind==ShareKind.Link;}}
     internal static RelayDraft Snippet(string title,string text)
     {
@@ -25,10 +25,10 @@ sealed class RelayDraft
         return new RelayDraft{Title=BubbleInfo.Clean(title,120),Text=text,Kind=ShareKind.Markdown};
     }
 
-    internal static RelayDraft Read(ChatRef row, ShareKind mode,bool permit)
+    internal static RelayDraft Read(ChatRef row, ShareKind mode,bool permit,ChatRef destination=null)
     {
         var changed=Ui.T("来源已改变，请重选聊天","Source changed. Choose the chat again.");
-        if(!Catalog.Valid(row,permit)) throw new InvalidOperationException(changed);
+        if(!Catalog.Valid(row,permit) || destination!=null && !Catalog.Valid(destination,permit)) throw new InvalidOperationException(changed);
         var draft=new RelayDraft{Source=row,Title=BubbleInfo.Clean(row.Title,240),Kind=mode};
         if(mode==ShareKind.Link)
         {
@@ -37,8 +37,12 @@ sealed class RelayDraft
             return draft;
         }
         bool incremental=mode==ShareKind.Delta;
-        string key=Library.Source(row);
+        string key=destination==null?Library.Source(row):Destination.Key(row,destination);
+        if(destination!=null && (key=="" || !Catalog.Valid(destination,permit)))throw new InvalidOperationException(changed);
+        if(incremental && destination==null)throw new InvalidOperationException(Ux.L("请选择接收聊天","Select a destination","宛先を選択","대상 채팅 선택"));
+        draft.Recipient=destination;
         var sent=incremental?Library.Seen(key):null;
+        if(incremental && sent.Count==0)throw new InvalidOperationException(Ux.L("此目标首次交接，请先选全文","New destination. Choose full text first.","初めての宛先です。まず全文を選択。","새 대상입니다. 먼저 전체 본문을 선택하세요."));
         var hashes=new List<string>();
         var blocks=new List<string>();
         var brief=mode==ShareKind.Handoff?new Brief():null;
@@ -46,11 +50,12 @@ sealed class RelayDraft
         using(var db=new TipStore(ClientFiles.History))
         {
             db.Query("BEGIN");
-            var turns=db.Query(@"SELECT turn_id,status FROM thread_turns WHERE thread_id=?
+            var turns=db.Query(@"SELECT turn_id,status,started_at FROM thread_turns WHERE thread_id=?
                 ORDER BY rollout_ordinal DESC",row.Id);
             for(int i=0;i<turns.Count;i++)
             {
                 var turn=turns[i];
+                if(brief!=null)brief.Source(i,turns.Count-i,turn[2]);
                 if(mode==ShareKind.Files)
                 {
                     var names=Handoff.Files(db,row.Id,turn[0]);
@@ -93,7 +98,7 @@ sealed class RelayDraft
             }
             if(brief!=null && brief.Count>0) blocks.Add(brief.Compose());
         }
-        if(!Catalog.Valid(row,permit)) throw new InvalidOperationException(changed);
+        if(!Catalog.Valid(row,permit) || destination!=null && !Catalog.Valid(destination,permit)) throw new InvalidOperationException(changed);
         if(blocks.Count==0) throw new InvalidOperationException(mode==ShareKind.Files?
             Ui.T("本轮暂无已记录的文件修改","No recorded file changes this turn"):
             incremental && sent.Count>0?Ui.T("自上次确认后没有新增消息","No new messages since confirmation"):
@@ -118,7 +123,14 @@ sealed class Brief
     static readonly Regex Trouble=new Regex(@"失败|未通过|报错|未能|无法|不支持|没成功|未验证|失败原因|\b(?:fail(?:ed|ure|s)?|error|blocked|unable|could not|not verified)\b",RegexOptions.IgnoreCase);
     static readonly Regex Next=new Regex(@"^\s*[-*]\s*\[ \]|下一步|还需|待办|尚需|接下来|\b(?:next step|todo|remaining|need to)\b",RegexOptions.IgnoreCase);
     static readonly Regex Done=new Regex(@"已(?:经|完成|实现|修复|通过|修改|验证|测试)|测试通过|\b(?:passed|implemented|completed|fixed|verified|added|updated)\b",RegexOptions.IgnoreCase);
-    readonly List<Line> lines=new List<Line>();
+    readonly Dictionary<int,string> sources=new Dictionary<int,string>();
+        internal void Source(int age,int number,string started)
+        {
+            long seconds;string at=Int64.TryParse(started,out seconds) && seconds>0 && seconds<=253402300799L?ReadPosition.When(seconds*1000):"—";
+            sources[age]="[#"+number+" · "+at+"] ";
+        }
+        string Quote(Line line){return line==null?null:sources[line.Age]+line.Text;}
+        readonly List<Line> lines=new List<Line>();
     readonly List<string> files=new List<string>(),errors=new List<string>(),tests=new List<string>();
     internal int Count {get {return lines.Select(l=>l.Age).Distinct().Count();}}
     internal void Add(int age,string state,string[] p,string text)
@@ -161,7 +173,7 @@ sealed class Brief
     {
         var ordered=lines.OrderByDescending(l=>l.Age).ToList();
         var newest=ordered.Last();
-        var requests=ordered.Where(l=>l.User && !Filler.IsMatch(l.Text)).Select(l=>l.Text).ToList();
+        var requests=ordered.Where(l=>l.User && !Filler.IsMatch(l.Text)).Select(Quote).ToList();
         var goal=requests.FirstOrDefault();
         var reply=ordered.LastOrDefault(l=>l.Reply);
         var ask=ordered.SkipWhile(l=>l.Age!=newest.Age).Reverse().TakeWhile(l=>!l.User).FirstOrDefault(l=>l.Question);
@@ -174,12 +186,12 @@ sealed class Brief
             requests.Skip(1).Reverse(),6);
         string status=newest.State=="inProgress"?Ui.T("执行中，请核实进度后继续","In progress. Check progress before continuing."):
             newest.State=="completed"?Ui.T("本轮已结束","Turn finished"):Ui.T("未完成，请检查最后一步","Incomplete. Check the last step.");
-        Section(sb,Ui.T("当前状态与最近回复","Status and latest reply"),new[]{status,reply==null?null:reply.Text},2);
+        Section(sb,Ui.T("当前状态与最近回复","Status and latest reply"),new[]{sources[newest.Age]+status,Quote(reply)},2);
         Section(sb,Ui.T("完成记录与检查","Work and checks"),tests.Concat(parts.Where(x=>Done.IsMatch(x) && !Trouble.IsMatch(x) && !Next.IsMatch(x))),5);
         Section(sb,Ui.T("近期修改文件","Recent file changes"),files,14);
         Section(sb,Ui.T("失败尝试与待核实项","Failures and open issues"),errors.Concat(parts.Where(x=>Trouble.IsMatch(x))),4);
         Section(sb,Ui.T("待答问题与下一步","Questions and next steps"),
-            new[]{newest.State=="inProgress" && ask!=null?ask.Text:null}.Concat(parts.Where(x=>Next.IsMatch(x))),5);
+            new[]{newest.State=="inProgress" && ask!=null?Quote(ask):null}.Concat(parts.Where(x=>Next.IsMatch(x))),5);
         return sb.ToString().Trim();
     }
 }

@@ -88,6 +88,10 @@ partial class Relay
             "主题 气泡 白色 黑色 夜间 深色 暗色 浅色 颜色 dark light theme",
             new[]{T("跟随系统","System"),T("浅色","Light"),T("深色","Dark")},
             ()=>Array.IndexOf(themes,tips.Theme),i=>tips.SetTheme(themes[i]));
+        var activate=set.Add(Section.General,"activate",ProAccess.Caption,
+            Ux.L("查看设备码，导入普通版与后台版通用的 Pro 授权。","View the device code or import a Pro license for both editions.","デバイスコードを表示して両版共通のライセンスを読み込みます。","기기 코드를 확인하고 두 버전 공용 인증을 가져옵니다."),
+            "Pro 付费 授权 解锁 高级 注册 license activate",()=>ProAccess.Show(Dark));
+        activate.Count=()=>ProAccess.Active?Ux.L("已激活","Active","有効","활성"):"Pro";
         set.Select(Section.General,"language","语言 / Language",
             T("切换界面语言，聊天原文保持不变。","Change the interface language. Chats keep their original text."),
             "语言 中文 English 日本語 한국어 繁体 language translate",

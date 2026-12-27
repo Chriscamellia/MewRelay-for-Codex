@@ -772,7 +772,7 @@ sealed class ActivityFeed
                         feed.Running.Add(hint);
         }
         catch (Exception) { /* Local history remains authoritative. */ }
-        var rt=ServerPulse.Peek(chat);
+        var rt=Edition.Pulse(chat,turn);
         if(rt!=null)
             foreach(var op in rt.Operations)
                 if(!feed.Running.Any(x=>x.Label==op))

@@ -134,6 +134,7 @@ sealed class InlineComposer : UserControl
             if(initializing || !ready) return;
             if(confirming!=null) ClearNotice();
             if(Asking) Active.Value=prompt.Text; else message=prompt.Text;
+            Outbox.Save(draftId,target,Asking,message);
             UpdateSend();
         };
         prompt.KeyDown+=(s,e)=>{
@@ -406,10 +407,10 @@ sealed class InlineComposer : UserControl
             desktop?T("发到本轮","Send now"):T("发送给 Codex","Send to Codex");
         send.AccessibleName=send.Text;
         send.Forward=more;
-        bool linked=linkReady=DesktopChannel.Ready;
+        bool linked=linkReady=Edition.Linked;
         hint.SetToolTip(send,send.Text+"  ·  Ctrl + Enter"+(linked?
             T("\n后台已连接，无需打开对应聊天","\nConnected. No need to open this chat."):
-            desktop?T("\n要后台回复，请用喵传启动 Codex","\nFor background replies, start Codex with MewRelay."):""));
+            desktop?"\n"+Edition.SendHint:""));
         send.Enabled=!String.IsNullOrWhiteSpace(prompt.Text);
         queue.Enabled=CanQueue && send.Enabled;
         send.Invalidate();
@@ -446,6 +447,7 @@ sealed class InlineComposer : UserControl
         prompt.ReadOnly=false;
         prompt.Enabled=choices.Enabled=mode.Enabled=true;
         Page(0);
+        RestoreSaved();
         if(host.ContainsFocus || Form.ActiveForm==host) FocusInput();
     }
     async void LoadTarget()
@@ -544,7 +546,7 @@ sealed class InlineComposer : UserControl
                 }
             }
             if(IsDisposed || receiptLocked || !ready || !Visible || snap==null) return;
-            if(!review && DesktopChannel.Ready!=linkReady) UpdateSend();
+            if(!review && Edition.Linked!=linkReady) UpdateSend();
             if(!HasInput && !offerQueue && !review)
             {
                 var latest=await Task.Run(()=>PromptTarget.Resolve(owner,id,permit));
@@ -559,6 +561,39 @@ sealed class InlineComposer : UserControl
         catch {if(!IsDisposed) host.Dismiss();}
         finally {checking=false;}
     }
+    readonly string draftId=Guid.NewGuid().ToString("N");
+    Envelope submitting,recover;
+
+    internal bool Recover(Envelope e)
+    {
+        if(!Outbox.Live(e) || !e.CanRecover || HasInput || receiptLocked || review || loading && target!=null ||
+            e.Row.Id!=id || e.Row.Owner!=owner || Preferences.Privacy || e.Row.Local && !app.MayReadLocal)return false;
+        recover=e;
+        if(ready) RestoreSaved();
+        return true;
+    }
+
+    void RestoreSaved()
+    {
+        var e=recover;recover=null;
+        if(e==null)return;
+        if(HasInput || !Outbox.Live(e) || !e.CanRecover || !e.Fits(target) || !Catalog.Valid(target.Row,app.MayReadLocal) ||
+            !e.Answer && target.Question!=null && target.Question.RequestId!=null)
+        {
+            Info(Ux.L("原问题已变，未填入","Changed. Draft not restored.","質問が変わったため復元できません","질문 변경, 복원 안 됨"),true);
+            return;
+        }
+        asMessage=!e.Answer;
+        if(e.Answer)
+            for(int i=0;i<e.Values.Length;i++)target.Question.Rows[i].Value=e.Values[i];
+        else message=e.Body;
+        index=0;
+        Page(0);
+        if(e.Step==Envelope.Phase.Draft)Outbox.Discard(e);
+        Outbox.Save(draftId,target,e.Answer,message);
+        Info(Ux.L("已找回，请检查后发送","Restored. Check before sending.","復元しました。送信前に確認","복원됨. 전송 전 확인"),true);
+    }
+
     DispatchReceipt receipt;
 #if RELAY_TESTS
     internal DispatchReceipt TestReceipt {get{return receipt;}}
@@ -581,6 +616,7 @@ sealed class InlineComposer : UserControl
     }
     void FinishReceipt(DispatchReceipt.State state)
     {
+        Outbox.Confirm(submitting,state);
         if(state==DispatchReceipt.State.Recorded)
         {
             Accepted(T("原聊天已收到","Received in chat"));
@@ -692,15 +728,21 @@ sealed class InlineComposer : UserControl
         {
             receipt=new DispatchReceipt();
             lastSubmitted=answer?selected.Question.Answer():prompt.Text;
+            submitting=Outbox.Save(draftId,selected,answer,lastSubmitted,receipt);
             var result=await PromptDispatch.Submit(selected,lastSubmitted,answer,allow,queueOnly,receipt);
+            Outbox.Result(submitting,result);
             if(IsDisposed || Preferences.Privacy) return;
             // Native questions resolve via serverRequest/resolved. A turn/start
             // or turn/steer reply only identifies the turn. Wait for our item.
-            if(result==PromptDispatch.Result.Replied) Accepted(T("已交回答案","Answers returned"));
-            else AwaitReceipt(receipt,result==PromptDispatch.Result.Queued,result==PromptDispatch.Result.Unknown);
+            if(result==PromptDispatch.Result.Replied) Accepted(Envelope.ClosedLabel);
+            else {
+                AwaitReceipt(receipt,result==PromptDispatch.Result.Queued,result==PromptDispatch.Result.Unknown);
+                if(Outbox.Live(submitting) && (result==PromptDispatch.Result.Steered || result==PromptDispatch.Result.Started)) Info(submitting.Description);
+            }
         }
         catch(Exception ex)
         {
+            Outbox.Result(submitting,null);
             if(IsDisposed) return;
             receipt=null;
             offerQueue=!answer && !selected.Running && selected.Question==null &&

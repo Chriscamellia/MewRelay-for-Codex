@@ -66,3 +66,11 @@ For a signed build provide `-SigningThumbprint` and optionally `-SignTool` to Pa
 ### 中文
 
 在 Windows x64 上运行上述命令即可构建、测试、生成虚构演示图和打包。安装程序额外依赖 NSIS 3。测试入口使用隔离的临时数据。不要提交本机聊天、数据库、会话日志、截图和编译输出。改动识别逻辑时请覆盖置顶、项目、最近、长标题及重名。改动拖放时请验证取消和连续拖入两条聊天。提交时写明实际验证环境与尚未覆盖的情况。
+
+### MewRelay 1.3 · Offline checks / 离线验证
+
+Use an isolated Windows desktop with the synthetic test executable built by `Build.ps1 -Test`. For each edition, run `build\MewRelay.Tests.exe --workspace-lab` for the activation, practice, destination and workspace windows in five languages at four scales. Then run `--desktop-lab launch`, `--desktop-lab light` and `--desktop-lab dark`. The optional branch also has `--reply-lab` for editor and mock delivery checks. These checks do not verify a live Codex session, an account switch on a real profile or usability with first-time users.
+
+Keep license fixtures ephemeral. The test build uses a separate activation path. Never bundle a publisher key, device file or grant. A production build must be locked without a valid grant. Do not run the test executable as a desktop client.
+
+在隔离桌面分别验证两版的未激活、已激活和无效文件路径。设备码、签发工具、私钥和授权文件都不得出现在发布包、截图或测试日志里。使用虚构聊天核对转交草稿、收件方进度和原聊回执。真实会话、真实换号和新用户试用需要另行验证。

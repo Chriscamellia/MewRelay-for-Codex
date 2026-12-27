@@ -100,6 +100,24 @@ static partial class Suite
             {
                 var j=DesktopChannel.Json();
                 string owner=ChatData.Owner();
+                var observer=new DesktopEvents();
+                var poll=new DesktopMessage{Owner=owner,Action="pulse",Answers=new[]{profile.Id,profile.OtherId}};
+                Func<object,object> shape=o=>j.DeserializeObject(j.Serialize(o));
+                Expect(observer.Poll(poll).Options.Length==0,"no activity until a verified event arrives");
+                observer.Observe("item/started",shape(new{threadId=profile.OtherId,turnId="remote",item=new{type="fileChange",id="edit"}}));
+                Expect(observer.Poll(poll).Options.Length==0,"no foreign activity without permission");
+                observer.Observe("item/started",shape(new{threadId=profile.Id,turnId="r11",item=new{type="commandExecution",id="job",command="DO_NOT_LOG"}}));
+                var seen=observer.Poll(poll);
+                Expect(seen.Options.Single()[3]=="commandExecution" && !j.Serialize(seen).Contains("DO_NOT_LOG"),"only the activity type crosses the pipe");
+                observer.Observe("turn/completed",shape(new{threadId=profile.Id,turnId="r10"}));
+                Expect(observer.Poll(poll).Options.Single()[1]=="r11","late completion for another turn is ignored");
+                observer.Observe("thread/status/changed",shape(new{threadId=profile.Id,status=new{type="active",activeFlags=new[]{"waitingOnApproval"}}}));
+                Expect(observer.Poll(poll).Options.Single()[2]=="approval","track approval but never approve it");
+                observer.Observe("account/updated",shape(new{}));
+                Expect(!observer.Watching && observer.Poll(poll).Options.Length==0,"account switch clears the passive event cache");
+                ProAccess.Scenario=false;
+                try {Expect(observer.Poll(poll).Code=="changed" && !observer.Watching && !DesktopChannel.Ready,"background events and requests need activation");}
+                finally {ProAccess.Scenario=true;}
                 var output=new List<string>();
                 int opened=0;
                 var session=new DesktopSession(output.Add,()=>opened++);

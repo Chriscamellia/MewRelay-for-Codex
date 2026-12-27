@@ -112,6 +112,27 @@ sealed class MiniHistory
         return r;
     }
 
+    // Preserve the selected turn through pinning. A monotone cursor prevents
+    // a malformed or concurrently shrinking history from causing a loop.
+    internal static bool Locate(BubbleInfo message,string turn,System.Threading.CancellationToken cancel)
+    {
+        if(String.IsNullOrEmpty(turn))return true;
+        if(message==null || message.History==null || Preferences.Privacy || !ProAccess.Active)return false;
+        var data=message.History;
+        while(!data.Turns.Any(x=>x.Id==turn))
+        {
+            cancel.ThrowIfCancellationRequested();
+            if(!data.More || Preferences.Privacy || ChatData.Owner()!=message.OwnerKey)return false;
+            var next=Read(message,data,true);
+            if(next==null || next.Boundary>=data.Boundary)return false;
+            data=next;
+        }
+        if(Preferences.Privacy || ChatData.Owner()!=message.OwnerKey)return false;
+        message.History=data;
+        message.JumpTurn=turn;
+        return true;
+    }
+
     public static MiniHistory Read(BubbleInfo info, MiniHistory prior, bool older)
     {
         if (info.OwnerKey.Length != 64 || ChatData.Owner() != info.OwnerKey)
@@ -233,6 +254,8 @@ sealed partial class TipCard
     [DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
     static extern int Style(IntPtr h, int index, int value);
 
+    internal bool Chooser {get{return info!=null && !Interactive && info.SwitchQuery!="";}}
+    internal bool Pointer {get{return Interactive || Chooser;}}
     public bool Interactive
     {
         get { return info != null && info.History != null && info.History.Turns.Count != 0; }
@@ -292,7 +315,7 @@ sealed partial class TipCard
     {
         ClearMini();
         int ex = Native.GetWindowLong(Handle, -20);
-        Style(Handle, -20, Interactive ? ex & ~32 : ex | 32);
+        Style(Handle, -20, Pointer ? ex & ~32 : ex | 32);
         if (!Interactive)
             return;
         int h = Math.Min(526, maxHeight == 0 ? 526 : (int)(maxHeight / k) - 34);
@@ -300,7 +323,13 @@ sealed partial class TipCard
         page = Height / k - 34 - TopBar - Foot;
         LayoutStory();
         ReadFollowing(DeskTarget??info.Reference);
+        LoadTrail();
         offset = info.History.Running ? Limit : Math.Min(Limit, jumps.LastOrDefault());
+        if(!String.IsNullOrEmpty(info.JumpTurn))
+        {
+            int at=info.History.Turns.FindIndex(t=>t.Id==info.JumpTurn);
+            if(at>=0 && at<jumps.Count)offset=Math.Min(Limit,jumps[at]+Math.Max(0,info.JumpOffset));
+        }
         nextRead = clock.ElapsedMilliseconds + 420;
     }
 
@@ -575,6 +604,10 @@ sealed partial class TipCard
                 ? Ui.T("同名聊天  ·  按最新一轮匹配", "Same title  ·  Latest conversation")
             : info.State == Ui.T("本机预览", "Local preview") ? Ui.T("本机聊天记录", "Local history")
             : Ui.T("聊天记录", "History");
+        if(ShowTrail && !history.Running)sub=ChangesSince==null?Ux.L("离开后的变化  ›","Since you left  ›","前回からの変更  ›","이후 변경 사항  ›"):ChangesSince.Caption;
+        if(ShowTrail && ChangesSince!=null && ChangesSince.Rows.Count>0)sub=ChangesSince.Caption;
+        if(newer && offset<Limit-3)sub=Ux.L("下方有新消息  ↓","New messages below  ↓","下に新しいメッセージ  ↓","아래에 새 메시지  ↓");
+        if(info.SharedTitle)sub=String.Format(Ux.L("同名 {0} 条 · 最新一轮 · 切换 ›","{0} matches · Latest · Switch ›","同名 {0} 件 · 最新 · 切替 ›","동일 이름 {0}개 · 최신 · 전환 ›"),info.MatchCount);
         string state =
             asking ? Ui.T("等你回复", "Your turn")
             : history.Running ? Ui.T("进行中", "Running")
@@ -587,7 +620,7 @@ sealed partial class TipCard
             using(var handle=Box(199,5,42,3,1.5f))
             using(var grip=new SolidBrush(Color.FromArgb(94,muted))) g.FillPath(grip,handle);
         Print(g, info.Title, ink, 15, true, 61, 11, 235, 24);
-        Print(g, sub, feed != null && feed.Live != null ? highlight : muted, 12, false, 61, 33, 274, 20);
+        Print(g, sub, info.SharedTitle || ShowTrail && ChangesSince!=null || feed != null && feed.Live != null ? highlight : muted, 12, false, 61, 33, 274, 20);
         Print(g, state, history.Running?highlight:muted, 12, true, 296, 12, 96, 23, false, true);
         long began;
         if(history.Running && long.TryParse(history.Turns.Last().Start,out began))
@@ -790,6 +823,8 @@ sealed partial class TipCard
         if (offset != pos)
         {
             offset = pos;
+            if(offset>=Limit-3)newer=false;
+            Viewed();
             if (Visible)
                 Present(Location);
         }
@@ -821,6 +856,8 @@ sealed partial class TipCard
             return scene;
         if (Logical(p).X>=399 && Logical(p).Y<TopBar) return 8;
         if (ListAction!=null && Logical(p).X<58 && Logical(p).Y<TopBar) return 9;
+        if(ShowTrail && (!info.History.Running || ChangesSince!=null && ChangesSince.Rows.Count>0 || newer) && Logical(p).Y>=32 && Logical(p).Y<=56 && Logical(p).X>=58 && Logical(p).X<321)return 16;
+        if(info.SharedTitle && Logical(p).Y>=32 && Logical(p).Y<=56 && Logical(p).X>=58 && Logical(p).X<321)return 15;
         if (Editing || p.Y / k - 13 < TopBar + page)
             return 0;
         float x = p.X / k - 16;
@@ -843,7 +880,7 @@ sealed partial class TipCard
         }
         Cursor =
             Grip(Logical(e.Location)) ? Cursors.SizeNWSE
-            : ListAction!=null && Target(e.Location)==9 ? Cursors.Hand
+            : Chooser || Target(e.Location)==16 || Target(e.Location)==15 || ListAction!=null && Target(e.Location)==9 ? Cursors.Hand
             : Pinned && Logical(e.Location).Y<TopBar && Logical(e.Location).X<MiniWidth-42 ? Cursors.SizeAll
             : Target(e.Location) != 0 || choosing && AtText(e.Location)!=null ? Cursors.Hand
             : ShowingScene && factor > 1 && PreviewRect.Contains(Logical(e.Location)) ? Cursors.SizeAll
@@ -853,6 +890,7 @@ sealed partial class TipCard
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
+        if(e.Button==MouseButtons.Left && Chooser){PickMatch();return;}
         if (e.Button != MouseButtons.Left || !Interactive)
             return;
         if(ignoreClick) {ignoreClick=false;return;}
@@ -866,8 +904,17 @@ sealed partial class TipCard
         Navigate(Target(e.Location));
     }
 
+    void PickMatch()
+    {
+        if(info==null || Relay.Current==null || Preferences.Privacy || info.OwnerKey!=ChatData.Owner())return;
+        Relay.Current.PickTitle(info.SwitchQuery==""?info.Title:info.SwitchQuery);
+    }
+
     void Navigate(int target)
     {
+        Viewed();
+        if(target==16){if(newer)Go(Limit);else ReadAgain();return;}
+        if(target==15){PickMatch();return;}
         if(target>=10) {TipAction(target);return;}
         if(Editing && (target==8 || target==9)) {FoldComposer();return;}
         if (target==9) { if(ListAction!=null) ListAction();return; }
@@ -959,6 +1006,7 @@ sealed partial class TipCard
         string anchor = old.Turns[idx].Id;
         float relative = offset - jumps[idx];
         bool tail = offset >= Limit - 3;
+        if(!older && old.Version!=updated.Version){loadedAt=ReadPosition.Now;if(!tail && ProAccess.Active)newer=true;}
         info.History = updated;
         if (old.Turns == updated.Turns && old.Feed==updated.Feed)
             return;

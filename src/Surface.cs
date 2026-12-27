@@ -19,6 +19,9 @@ class Surface : Form
     internal int W {get{return (int)(ClientSize.Width/zoom);}}
     internal int H {get{return (int)(ClientSize.Height/zoom);}}
     internal string T(string zh,string en) {return Ui.T(zh,en);}
+#if RELAY_TESTS
+    internal static float TestZoom {get;set;}
+#endif
     internal Surface(bool dark,string caption,int w,int h,int minW,int minH)
     {
         night=dark;
@@ -32,6 +35,9 @@ class Surface : Form
         var work=Screen.FromPoint(Cursor.Position).WorkingArea;
         zoom=Math.Max(.8f,Math.Min(Math.Max(1,Native.GetDpiForWindow(Handle)/96f),
             Math.Min((work.Width-36)/(float)minW,(work.Height-88)/(float)minH)));
+#if RELAY_TESTS
+        if(TestZoom>0)zoom=TestZoom;
+#endif
         BackColor=dark?Color.FromArgb(25,28,32):Color.FromArgb(243,246,248);
         ink=dark?Color.FromArgb(245,247,249):Color.FromArgb(26,34,40);
         muted=dark?Color.FromArgb(179,192,202):Color.FromArgb(80,96,107);

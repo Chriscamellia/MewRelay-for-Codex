@@ -141,7 +141,7 @@ static class DesktopChannel
         }
         catch {return false;}
     }
-    internal static bool Ready {get{return Signalled(Signal);}}
+    internal static bool Ready {get{return ProAccess.Active && Signalled(Signal);}}
     internal static EventWaitHandle QuestionSignal()
     {return new EventWaitHandle(false,EventResetMode.ManualReset,Waiting);}
 
@@ -226,7 +226,7 @@ static class DesktopChannel
             finally {gate.ReleaseMutex();}
         }
     }
-    static DesktopReply Exchange(DesktopMessage message)
+    internal static DesktopReply Exchange(DesktopMessage message)
     {
         bool submitted=false;
         try
@@ -234,12 +234,12 @@ static class DesktopChannel
             using(var stream=new NamedPipeClientStream(".",Name,PipeDirection.InOut,PipeOptions.Asynchronous,
                 TokenImpersonationLevel.Identification))
             {
-                stream.Connect(800);
+                stream.Connect(message.Action=="pulse"?140:800);
                 if(!Peer(stream,false)) return DesktopReply.Result("lost");
                 submitted=true;
                 if(!Write(stream,message).Wait(3000)) return DesktopReply.Result("unknown");
                 var reply=Read<DesktopReply>(stream);
-                if(reply.Wait(message.Action=="pending"?1800:26000) && reply.Result!=null) return reply.Result;
+                if(reply.Wait(message.Action=="pulse"?400:message.Action=="pending"?1800:26000) && reply.Result!=null) return reply.Result;
             }
         }
         catch {}
@@ -254,6 +254,7 @@ static class DesktopChannel
     internal static PromptDispatch.Result Submit(PromptTarget target,string text,string client,bool answer,bool queue,
         DispatchReceipt receipt=null)
     {
+        if(!ProAccess.Recheck())throw new InvalidOperationException(ProAccess.Locked);
         var request=DesktopMessage.Create(target,answer?"answer":queue?"queue":"send",client,text);
         var reply=Exchange(request);
         if(receipt!=null && reply.Code=="started" && !String.IsNullOrEmpty(reply.Turn))
@@ -264,6 +265,7 @@ static class DesktopChannel
     {
         switch(code)
         {
+            case "locked":throw new InvalidOperationException(ProAccess.Locked);
             case "started":return PromptDispatch.Result.Started;
             case "steered":return PromptDispatch.Result.Steered;
             case "replied":return PromptDispatch.Result.Replied;

@@ -138,7 +138,7 @@ partial class Relay
             T("后台直发，最小化或切换聊天也能回复。","Reply while minimized or viewing another chat."),
             "运行 后台 最小化 直接发送 联动 启动 连接 切换 background launch linked minimized",LinkedCodex.Open);
         f.Detail=LinkedCodex.Description;
-        f.Count=()=>DesktopChannel.Ready?T("已连接","Connected"):T("启动","Start");
+        f.Count=()=>!ProAccess.Active?"Pro":DesktopChannel.Ready?T("已连接","Connected"):T("启动","Start");
         f.Shortcut=true;
         f=set.Add(Section.Preview,"reply",T("找聊天并回复","Find a chat to reply"),
             T("选中聊天，点「固定预览」后写提示词或回答问题。Ctrl + Enter 发送。","Pick a chat, then Pin preview to write or answer questions. Ctrl + Enter sends."),
@@ -223,6 +223,7 @@ partial class Relay
             (AttentionBook.Muted()?T("现在已静音","Muted now"):T("到点隐藏提醒和小猫","Hides alerts and the kitten")):quietNote;
 
         AddSystemFeatures(set);
+        AddWorkFeatures(set);
         set.Load(Preferences.Text("TrayShortcuts",FeatureSet.Defaults));
         Features=set;
         Features.Changed=FeaturesEdited;

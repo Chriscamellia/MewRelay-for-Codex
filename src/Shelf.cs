@@ -65,10 +65,12 @@ sealed class Shelf
             Ui.T("合并后过长，请分批拖出","Selection too long. Drag in smaller groups."));
         return String.Join("\r\n\r\n---\r\n\r\n",lines.Select((i,n)=>"## "+(n+1)+" · "+i.Draft.Title+"\r\n\r\n"+i.Text));
     }
-    internal bool Confirm(IList<ShelfItem> lines)
+    internal bool Confirm(IList<ShelfItem> lines,ChatRef to=null)
     {
         if(lines.Count==0 || lines.Any(i=>!Has(i))) return false;
-        if(!Library.Confirm(lines.Select(i=>i.Draft.Mark))) return false;
+        if(!Destination.Permitted(lines,to))return false;
+        var marks=lines.Where(i=>i.Draft.Mark!=null).Select(i=>i.Draft.Mark.Bound(i.Draft.Source,to)).ToList();
+        if(marks.Any(r=>r==null) || !Library.Confirm(marks)) return false;
         foreach(var item in lines) Remove(item);
         return true;
     }

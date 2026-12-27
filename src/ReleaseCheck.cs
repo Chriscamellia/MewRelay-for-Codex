@@ -63,7 +63,11 @@ sealed class ReleaseCheck
 
     internal static HttpWebRequest Request(bool api)
     {
-        var request=(HttpWebRequest)WebRequest.Create(api?Api:Page);
+        return Make(api?Api:Page,api);
+    }
+    internal static HttpWebRequest Make(string address,bool api)
+    {
+        var request=(HttpWebRequest)WebRequest.Create(address);
         // A tray process can outlive a change of the Windows proxy settings.
         request.Proxy=WebRequest.GetSystemWebProxy();
         request.Method="GET";
@@ -110,7 +114,7 @@ sealed class ReleaseCheck
         }
     }
 
-    internal static ReleaseCheck LatestRelease() { return Lookup(Fetch); }
+    internal static ReleaseCheck LatestRelease() {return Edition.Background?Lookup(ChannelRelease.Background):Lookup(Fetch);}
 
     internal static ReleaseCheck Lookup(Func<bool,Version> read)
     {

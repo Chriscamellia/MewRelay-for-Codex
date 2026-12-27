@@ -34,6 +34,8 @@ $nsis = $nsis.Replace('$SMPROGRAMS\MewRelay for Codex.lnk', "$lab\menu.lnk")
 $nsis = $nsis.Replace('$SMSTARTUP\MewRelay for Codex.lnk', "$lab\startup.lnk")
 $nsis = $nsis.Replace('$DESKTOP\MewRelay for Codex.lnk', "$lab\desktop.lnk")
 $nsis = $nsis.Replace('..\dist\MewRelay-Background-Setup-x64.exe', $setup)
+$nsis = $nsis.Replace('Exec ''"$INSTDIR\MewRelay.exe" --controls --updated=$EXEFILE''',
+    'WriteRegStr HKCU "${APPKEY}" "ControlRestart" "$EXEFILE"')
 # Substitute only the final launch. No real tray or desktop process starts.
 $nsis = $nsis.Replace('Exec ''"$INSTDIR\MewRelay.exe" --linked-codex --updated=$EXEFILE''',
     'WriteRegStr HKCU "${APPKEY}" "ClickRestart" "$EXEFILE"')
@@ -52,7 +54,7 @@ if ($LASTEXITCODE -ne 0) { throw 'QA setup compilation failed' }
 function Invoke-MewRelayLabProcess([string]$File, [string[]]$Options, [int]$Code = 0) {
     $proc = Start-Process -FilePath $File -ArgumentList $Options -WindowStyle Hidden -PassThru
     if (-not $proc.WaitForExit(30000) -or $proc.ExitCode -ne $Code) {
-        throw "Unexpected installer status $($proc.ExitCode) for $Code"
+        throw "Unexpected installer status $($proc.ExitCode) for $Code with $Options"
     }
 }
 
@@ -71,6 +73,14 @@ if ((Test-Path -LiteralPath "$lab\desktop.lnk") -or -not (Test-Path -LiteralPath
 if ((Get-FileHash -LiteralPath "$lab\app\MewRelay.exe").Hash -ne (Get-FileHash -LiteralPath "$root\build\MewRelay.exe").Hash) {
     throw 'Installed file mismatch'
 }
+# Even a later file in the payload must be checked before the first write.
+$guardText="content-check-" + $name
+[IO.File]::WriteAllText("$lab\app\LICENSE",$guardText)
+$inUse=[IO.File]::Open("$lab\app\QUICKSTART.txt",[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::None)
+try {
+    Invoke-MewRelayLabProcess $setup @('/S') 4
+    if ([IO.File]::ReadAllText("$lab\app\LICENSE") -ne $guardText) { throw 'Partial overwrite while busy' }
+} finally { $inUse.Dispose() }
 Invoke-MewRelayLabProcess $setup @('/S', '/DESKTOP=1')
 $mutex = [Threading.Mutex]::new($true, "Local\$name")
 try {
@@ -82,6 +92,11 @@ try {
 } finally { $mutex.ReleaseMutex(); $mutex.Dispose() }
 if (-not $auto.WaitForExit(30000) -or $auto.ExitCode -ne 0 -or
     (Get-ItemProperty -LiteralPath $reg).Restart -ne 'MewRelay-Lab-x64.exe') { throw 'Update restart failed' }
+Invoke-MewRelayLabProcess $setup @('/S','/RELAYUPDATE=1','/DEFEROPEN=1')
+if ((Get-ItemProperty -LiteralPath $reg).ControlRestart -ne 'MewRelay-Lab-x64.exe') { throw 'Deferred launch did not restore controls' }
+Invoke-MewRelayLabProcess $setup @('/S','/RELAYUPDATE=1','/DEFERLINK=1')
+if ((Get-ItemProperty -LiteralPath $reg).ClickRestart -ne 'MewRelay-Lab-x64.exe') { throw 'Deferred launcher lost the link' }
+Remove-ItemProperty -LiteralPath $reg -Name ClickRestart
 $wsh = New-Object -ComObject WScript.Shell
 foreach ($which in 'desktop','startup','menu','linked-desktop','linked-menu') {
     $file = "$lab\$which.lnk"
@@ -94,7 +109,7 @@ foreach ($which in 'linked-desktop','linked-menu') {
 }
 if ($wsh.CreateShortcut("$lab\startup.lnk").Arguments -ne '--background') { throw 'Login must start in the background' }
 if ((Get-ItemProperty -LiteralPath $reg).DisplayName -ne 'MewRelay for Codex') { throw 'Display name mismatch' }
-if ((Get-ItemProperty -LiteralPath $reg).DisplayVersion -ne '1.2.3') { throw 'Version mismatch' }
+if ((Get-ItemProperty -LiteralPath $reg).DisplayVersion -ne '1.3.0') { throw 'Version mismatch' }
 # A staged update can only be opened by its own link. No upgrade over an
 # unrelated desktop link, including when no install registration is present.
 Invoke-MewRelayLabProcess $setup @('/S','/LINKEDUPDATE=1') 3
@@ -182,4 +197,4 @@ foreach ($file in @("$lab\app\Uninstall.exe", $setup, $script)) {
 }
 if (Test-Path -LiteralPath "$lab\app") { [IO.Directory]::Delete("$lab\app", $false) }
 [IO.Directory]::Delete($lab, $false)
-Write-Output 'PASS isolated busy guard, install, update handoff, restart marker, upgrade, ChatRelay migration, unrelated links, startup, optional shortcut, payload and uninstall'
+Write-Output 'PASS isolated busy guard, locked payload check, install, update handoff, restart marker, upgrade, ChatRelay migration, unrelated links, startup, optional shortcut, payload and uninstall'

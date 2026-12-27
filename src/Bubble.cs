@@ -93,7 +93,7 @@ sealed partial class TipCard : Form
     {
         if (m.Msg == 0x84)
         {
-            m.Result = new IntPtr(Interactive ? 1 : -1);
+            m.Result = new IntPtr(Pointer ? 1 : -1);
             return;
         }
         if (Interactive && (m.Msg == 0x20A || m.Msg == 0x20E))
@@ -184,6 +184,7 @@ sealed partial class TipCard : Form
 
     public void Prepare(BubbleInfo value, float scale, bool useDark, int maxHeight = 0)
     {
+        SaveTrail();
         info = value;
         k = scale;
         dark = useDark;
@@ -342,6 +343,7 @@ sealed partial class TipCard : Form
 
     public void Dismiss()
     {
+        SaveTrail();
         if (Visible)
             Hide();
         info = null;

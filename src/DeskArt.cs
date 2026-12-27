@@ -232,14 +232,15 @@ sealed partial class DeskArt : IDisposable
                     var sprite=Sprite(mode,pose);
                     g.DrawImage(sprite,new RectangleF(10,0,108,108),new RectangleF(0,0,sprite.Width,sprite.Height),GraphicsUnit.Pixel);
                     Shell(g,9,100,110,29,14.5f,dark);
-                    Mark(g,state.Phase,accent,25,114.5f);
-                    TextLine(g,state.Label,accent,12,true,36,101,79,27,false,true);
+                    if(state.Waiting==0 || state.Running==0) Mark(g,state.Phase,accent,25,114.5f);
+                    if(state.Waiting>0 && state.Running>0) TextLine(g,state.Label,accent,10.3f,true,10,101,108,27,false,true);
+                else TextLine(g,state.Label,accent,12,true,36,101,79,27,false,true);
                 }
                 else
                 {
                     Shell(g,7,6,150,38,19,dark);
                     Mark(g,state.Phase,accent,27,25);
-                    TextLine(g,state.Label,accent,12.5f,true,41,10,96,30,false,true);
+                    TextLine(g,state.Label,accent,state.Waiting>0 && state.Running>0?10.6f:12.5f,true,41,10,96,30,false,true);
                     using(var pen=new Pen(Color.FromArgb(150,accent),1.5f))
                         g.DrawLines(pen,new[]{new PointF(137,22),new PointF(140,25),new PointF(137,28)});
                 }

@@ -17,12 +17,15 @@ static class Transcript
              FROM json_each(item_json,'$.content') p
              WHERE p.type='object' AND json_extract(p.value,'$.type') IN ('text','input_text')
              ORDER BY p.key))";
+    internal const string Secret =
+        @"EXISTS(SELECT 1 FROM json_each(item_json,'$.questions') s WHERE CASE WHEN s.type='object' THEN coalesce(json_extract(s.value,'$.isSecret'),json_extract(s.value,'$.is_secret'),0)<>0 ELSE 1 END)";
     internal const string Questions =
+        "CASE WHEN "+Secret+" THEN '' ELSE "+
         @"(SELECT group_concat(json_extract(q.value,'$.title'),char(10))
-              FROM json_each(item_json,'$.questions') q WHERE q.type='object')";
+              FROM json_each(item_json,'$.questions') q WHERE q.type='object') END";
     internal const string Body =
         "CASE WHEN item_type='userMessage' THEN " + UserParts +
-        " ELSE coalesce(nullif(" + Questions + ",''),json_extract(item_json,'$.text')) END";
+        " WHEN "+Secret+" THEN '' ELSE coalesce(nullif(" + Questions + ",''),json_extract(item_json,'$.text')) END";
 
     static readonly Regex Hidden = new Regex(
         @"^(?:# AGENTS\.md(?:\s|$)|Automation:|<(?:environment_context|user_instructions|permissions instructions|developer_instructions|system-reminder|app-context|turn_aborted|context|oai-mem-citation|skills_instructions)\b)",
@@ -157,15 +160,15 @@ static class Catalog
             foreach(var r in rows)
             {
                 cancel.ThrowIfCancellationRequested();
-                if (new[]{BubbleInfo.Clean(r.Title,512),r.Project}.Any(s=>s.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0))
+                if (new[]{BubbleInfo.Clean(r.Title,512),r.Project,r.Id}.Any(s=>s.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0))
                 { matches.Add(r); continue; }
-                var parts=db.Query(@"SELECT " + Transcript.Body + @" FROM thread_items
+                var parts=db.Query(@"SELECT body FROM (SELECT " + Transcript.Body + @" AS body FROM thread_items
                      WHERE thread_id=?1 AND item_type IN ('userMessage','agentMessage')
-                     AND json_valid(item_json) AND instr(lower(item_json),lower(?2))>0
+                     AND json_valid(item_json)) WHERE instr(lower(body),lower(?2))>0
                      UNION ALL SELECT json_extract(j.value,'$.path') FROM thread_items i,
                        json_each(i.item_json,'$.changes') j
                        WHERE i.thread_id=?1 AND i.item_type='fileChange' AND json_valid(i.item_json)
-                         AND instr(lower(i.item_json),lower(?2))>0",r.Id,query);
+                         AND instr(lower(json_extract(j.value,'$.path')),lower(?2))>0",r.Id,query);
                 if(parts.Any(p=>Transcript.Visible(p[0]).IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0))
                     matches.Add(r);
             }

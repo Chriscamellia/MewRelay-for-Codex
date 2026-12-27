@@ -19,9 +19,9 @@ static partial class Suite
             digest="sha256:"+digest,browser_download_url=Upgrade.Url(version,Upgrade.Installer)},
             new Upgrade.Asset{name=Upgrade.ListName,state="uploaded",size=list.Length,
             digest="sha256:"+checksum,browser_download_url=Upgrade.Url(version,Upgrade.ListName)}};
-        var json=new JavaScriptSerializer().Serialize(new{tag_name="v"+version,
-            html_url="https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v"+version,
-            draft=false,prerelease=false,assets=files});
+        var json=new JavaScriptSerializer().Serialize(new{tag_name=ChannelRelease.Tag(version),
+            html_url=ChannelRelease.Address(version),
+            draft=false,prerelease=Edition.Background,assets=files});
         var assets=Upgrade.Assets(Encoding.UTF8.GetBytes(json),version);
         Expect(Upgrade.Matches(list,assets[0]) && Upgrade.CheckList(list,assets[1]) && Upgrade.Matches(installer,assets[1]),
             "same release metadata, checksum and installer");

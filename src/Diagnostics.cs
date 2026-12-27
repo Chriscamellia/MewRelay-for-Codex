@@ -91,7 +91,7 @@ static class Diagnostics
             else
             {
                 MessageBox.Show(Ui.T("本机 · 可选后台版","Installed · Background edition")+"  v"+local+
-                    "\n"+Ui.T("GitHub · 普通版","GitHub · Standard edition")+"  v"+check.Latest,"MewRelay");
+                    "\n"+Ux.L("GitHub · 选装后台版","GitHub · Background edition","GitHub · 連携版","GitHub · 백그라운드판")+"  v"+check.Latest,"MewRelay");
             }
         }
         catch { if(!item.IsDisposed) MessageBox.Show(Ui.T("暂时无法连接 GitHub，请稍后重试。","Cannot check GitHub right now. Try again later."),"MewRelay"); }

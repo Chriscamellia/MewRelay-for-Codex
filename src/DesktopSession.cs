@@ -111,7 +111,9 @@ sealed class DesktopSession
         bool confirming=homeConfirmed && !initialized && firstRead!=null && (Has(line,"result") || Has(line,"error"));
         try
         {
-            if(!local && !hello && !confirming && !Has(line,"item/tool/requestUserInput") &&
+            bool observe=service.Events.Watching && line.Length<524288 && (Has(line,"thread/status/changed") || Has(line,"item/started") ||
+                Has(line,"item/completed") || Has(line,"turn/started") || Has(line,"turn/completed") || Has(line,"thread/closed") || Has(line,"account/updated"));
+            if(!local && !hello && !confirming && !observe && !Has(line,"item/tool/requestUserInput") &&
                 !(questions.Any && (Has(line,"serverRequest/resolved") || Has(line,"turn/completed") ||
                     Has(line,"turn/started") || Has(line,"account/updated") || Has(line,"thread/closed")))) return false;
             if(line.Length>ProtocolLimit) return false;
@@ -121,6 +123,7 @@ sealed class DesktopSession
             if(method!="")
             {
                 questions.Observe(method,Wire.Field(obj,"params"),id);
+                if(observe)service.Events.Observe(method,Wire.Field(obj,"params"));
                 return false;
             }
             if(confirming && Object.Equals(id,firstRead))
@@ -173,6 +176,7 @@ sealed class DesktopSession
         lifetime.Cancel();
         foreach(var item in calls) item.Value.TrySetException(new IOException());
         questions.Clear();
+        service.Events.Clear();
     }
     // Startup configuration uses a long-lived duplex pipe. A small request
     // must be visible immediately, even if the writer never closes its end.

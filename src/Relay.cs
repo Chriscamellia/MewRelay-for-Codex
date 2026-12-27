@@ -635,6 +635,7 @@ partial class Relay : Form
         tray.Icon = trayIcon;
         link=Preferences.Text("Format","link")!="md";
         SetupControls();
+        ScreenGuard.Listen();
         ServerPulse.Configure(Preferences.Number("ServerPort",0));
         tray.MouseClick+=TrayClicked;
         tray.Visible = true;
@@ -661,6 +662,7 @@ partial class Relay : Form
         Shown += (s, e) => Invalidate();
         FormClosed += (s, e) =>
         {
+            ScreenGuard.Stop();
             heartbeat.Stop();
             DisposeControls();
             CloseWorkspaces();
@@ -1925,17 +1927,20 @@ partial class Relay : Form
                 else if(WantsControls(args)) RequestControls(channel);
                 return;
             }
+            bool resumed=args.Length==2 && args[0]=="--controls" && Upgrade.IsUpdateNotice(args[1]);
+            if((WantsControls(args) || linked && !afterUpdate) && !resumed && DeferredMark.Run(linked))return;
             using (var f = new Relay())
             {
                 var h = f.Handle;
                 f.Listen(channel);
                 if(afterUpdate) Upgrade.CleanRestart(args[1]);
                 else if(args.Length==1) Upgrade.CleanRestart(args[0]);
+                if(resumed)Upgrade.CleanRestart(args[1]);
                 if (linked)
                     f.BeginInvoke((MethodInvoker)LinkedCodex.Open);
                 else if (launch)
                     f.BeginInvoke((MethodInvoker)OpenClient);
-                else if(WantsControls(args)) f.BeginInvoke((MethodInvoker)f.ShowControls);
+                else if(resumed || WantsControls(args)) f.BeginInvoke((MethodInvoker)f.ShowControls);
                 Application.Run();
             }
         }

@@ -145,6 +145,7 @@ static class LinkedCodex
 
     internal static string Description()
     {
+        if(!ProAccess.Active)return ProAccess.Locked+Ux.L(" · 后台发送与回答问题"," · Background replies"," · バックグラウンド返信"," · 백그라운드 답장");
         return DesktopChannel.Ready?
             T("后台已连接。最小化或查看其他聊天时，照常在气泡里发送和答题。","Connected. Send and answer while minimized or viewing another chat."):
             T("先完全退出 Codex，再从这里启动。喵传在本机转发消息，切换聊天或最小化后也能回复。",
@@ -153,6 +154,7 @@ static class LinkedCodex
 
     internal static void Open()
     {
+        if(!ProAccess.Require())return;
         string message;
         try
         {
@@ -188,7 +190,7 @@ static class LinkedCodex
             info.EnvironmentVariables.Remove(Cli);
             using(var busy=new Mutex(false,InUse))
             using(var process=Process.Start(info))
-                return DesktopSession.Forward(process,StandardServer(args));
+                return DesktopSession.Forward(process,StandardServer(args) && ProAccess.Recheck());
         }
         catch {return 1;}
     }

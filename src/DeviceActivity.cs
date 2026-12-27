@@ -27,7 +27,7 @@ sealed class DeviceActivity
             {
                 if(!ids.Contains(turn[0]) || turn[1]=="") continue;
                 var r=new ChatRef{Id=turn[0],Turn=turn[1],Started=turn[2]};
-                var live=ServerPulse.Peek(r.Id);
+                var live=Edition.Pulse(r.Id,r.Turn);
                 if((live==null || live.State!="active") && TaskIndex.IsStale(db,r,now)) continue;
                 // A question remains pending until the next user message,
                 // including when the agent continues sending progress notes.
@@ -102,12 +102,12 @@ sealed class DeviceActivity
             if(known.Contains(pair.Key)) continue;
             if(pair.Value) status.Waiting++; else status.Running++;
         }
-        if(status.Phase==DeskPhase.Checking || status.Phase==DeskPhase.Idle ||
+        if((status.Waiting>0 && status.Phase!=DeskPhase.Waiting) || status.Phase==DeskPhase.Checking || status.Phase==DeskPhase.Idle ||
             (status.Phase!=DeskPhase.Waiting && status.Phase!=DeskPhase.Running && status.Running+status.Waiting>0))
         {
             if(status.Waiting+status.Running>0)
             {
-                status.Phase=status.Running>0?DeskPhase.Running:DeskPhase.Waiting;
+                status.Phase=status.Waiting>0?DeskPhase.Waiting:DeskPhase.Running;
                 status.Reason=status.Title=status.Detail=status.Elapsed="";
                 status.Announce=false;
             }

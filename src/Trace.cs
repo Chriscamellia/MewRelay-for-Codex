@@ -9,7 +9,7 @@ using System.Windows.Forms;
 
 sealed class Change
 {
-    internal string Name="",Kind="",FileKey="",ToKey="",Destination="",State="";
+    internal string Name="",Kind="",FileKey="",ToKey="",Destination="",State="",LookupKey="";
     internal string Label
     {
         get
@@ -65,7 +65,7 @@ sealed class Change
             string kind=target!=""?"rename":r[1];
             if(!seen.Add(r[0]+"\n"+kind+"\n"+r[2])) continue;
             result.Add(new Change {Name=name,Kind=kind,Destination=target,State=r[3],
-                FileKey=Identity(row.Folder,r[0]),ToKey=Identity(row.Folder,r[2])});
+                LookupKey=ReviewIndex.FileIdentity(row,r[0]),FileKey=Identity(row.Folder,r[0]),ToKey=Identity(row.Folder,r[2])});
         }
         return result;
     }
@@ -137,6 +137,7 @@ sealed class TraceWindow : Surface
     readonly string turn;
     readonly Relay relay;
     readonly Label title,subtitle;
+    readonly Button related;
     readonly ListBox rows;
     readonly Timer clock=new Timer{Interval=1800};
     bool refreshing;
@@ -148,13 +149,18 @@ sealed class TraceWindow : Surface
         subtitle=LabelFor("");subtitle.BackColor=BackColor;subtitle.ForeColor=muted;
         rows=Attach(new ListBox{BorderStyle=BorderStyle.None,IntegralHeight=false,DrawMode=DrawMode.OwnerDrawFixed,
             ItemHeight=D(42),AccessibleName=T("本轮修改记录","File changes this turn")});
+        related=ButtonFor(Ux.L("查找关联任务","Related tasks","関連タスクを表示","관련 작업 보기")+(ProAccess.Active?"":" · Pro"),OpenRelated);
+        related.Enabled=false;
+        rows.SelectedIndexChanged+=(s,e)=>{related.Enabled=rows.SelectedItem is Change;};
+        rows.MouseDoubleClick+=(s,e)=>{if(rows.IndexFromPoint(e.Location)>=0)OpenRelated();};
+        rows.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){OpenRelated();e.Handled=true;}};
         rows.DrawItem+=(s,e)=>
         {
             if(e.Index<0 || e.Index>=rows.Items.Count) return;
             var change=(Change)rows.Items[e.Index];
             bool active=change.State=="inProgress";
             var rect=e.Bounds;
-            using(var fill=new SolidBrush(e.Index%2==0?card:BackColor)) e.Graphics.FillRectangle(fill,rect);
+            using(var fill=new SolidBrush((e.State&DrawItemState.Selected)!=0?tint:e.Index%2==0?card:BackColor)) e.Graphics.FillRectangle(fill,rect);
             Line(e.Graphics,change.Label,strong,change.Kind=="delete"?warning:accent,D(13),rect.Y,D(72),rect.Height);
             Line(e.Graphics,change.Name+(change.Destination==""?"":" → "+change.Destination),normal,ink,D(93),rect.Y,rect.Width-D(124),rect.Height);
             if(active) Line(e.Graphics,"…",strong,accent,rect.Width-D(27),rect.Y,D(25),rect.Height);
@@ -168,8 +174,16 @@ sealed class TraceWindow : Surface
     }
     void Arrange()
     {
-        Place(title,16,10,W-32,34);Place(subtitle,16,42,W-32,35);
-        Place(rows,16,79,W-32,H-94);
+        Place(title,16,10,W-32,31);Place(subtitle,16,42,W-32,35);
+        Place(rows,16,79,W-32,H-145);
+        Place(related,16,H-55,W-32,38);
+    }
+    void OpenRelated()
+    {
+        var edit=rows.SelectedItem as Change;
+        if(edit==null || edit.LookupKey=="" || !relay.Ready || Preferences.Privacy)return;
+        if(!Catalog.Valid(target,relay.MayReadLocal)){Close();return;}
+        relay.Work("files",target,edit.LookupKey);
     }
     async void ReadChanges()
     {
@@ -186,10 +200,13 @@ sealed class TraceWindow : Surface
             if(IsDisposed) return;
             if(data==null || !Catalog.Valid(target,relay.MayReadLocal) || Preferences.Privacy) {Close();return;}
             int index=rows.TopIndex;
+            var selected=rows.SelectedItem as Change;
             rows.BeginUpdate();
             try
             {
                 rows.Items.Clear();rows.Items.AddRange(data.Cast<object>().ToArray());
+                if(selected!=null)rows.SelectedIndex=data.FindIndex(x=>x.LookupKey==selected.LookupKey && x.Kind==selected.Kind && x.ToKey==selected.ToKey);
+                else if(data.Count==1)rows.SelectedIndex=0;
                 if(index>=0 && index<rows.Items.Count) rows.TopIndex=index;
             }
             finally {rows.EndUpdate();}

@@ -472,7 +472,7 @@ sealed class TipService : IDisposable
             if(card.Handling) return;
             bool inMini =
                 card.Visible
-                && card.Interactive
+                && card.Pointer
                 && (card.MovingScene || card.Bounds.Contains(Cursor.Position));
             if (
                 (
@@ -525,7 +525,7 @@ sealed class TipService : IDisposable
             if (area.IsEmpty || side == 0)
                 return;
             Point p = Cursor.Position;
-            if (card.Visible && card.Interactive)
+            if (card.Visible && card.Pointer)
             {
                 if (card.MovingScene || card.Bounds.Contains(p))
                 {
@@ -563,7 +563,7 @@ sealed class TipService : IDisposable
                 hasLine
                 && InList(p)
                 && (knownRow != null ? knownRow.Contains(p.Y) : Math.Abs(p.Y - lineY) <= D(16));
-            if (card.Visible && card.Interactive)
+            if (card.Visible && card.Pointer)
             {
                 if (sameLine || card.Returning)
                     leaveAt = 0;
@@ -586,7 +586,7 @@ sealed class TipService : IDisposable
                 knownRow = null;
                 failedReads = 0;
                 retryAt = 0;
-                if (!alertView && card.Visible && !card.Interactive)
+                if (!alertView && card.Visible && !card.Pointer)
                     card.Dismiss();
             }
             if (checkedHere && !hoverBusy && !alertView && retryAt > 0 && t >= retryAt && InList(p))
@@ -715,7 +715,7 @@ sealed class TipService : IDisposable
                         hasLine
                         && knownRow != null
                         && result.Row != null
-                        && card.Interactive
+                        && card.Pointer
                         && card.Visible
                         && knownRow.Name == result.Row.Name
                         && knownRow.Center == result.Row.Center
