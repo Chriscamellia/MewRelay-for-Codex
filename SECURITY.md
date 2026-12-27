@@ -20,10 +20,10 @@ MewRelay runs under your Windows user account. Use it on a trusted PC. Read and 
 | Cross-account sending | Off by default. A user can permit sending with the current login without a separate prompt for each local chat. Disabling cross-account previews resets that choice. Check workspace rules before continuing. Codex may send context to the model, use plan allowance, run tools and access the workspace. |
 | Permissions | Selecting an answer never grants system permission. MewRelay does not auto-approve keyboard, mouse, file or command requests. Unsupported privileged requests in a turn hosted by MewRelay are declined or may require returning to Codex. |
 | Network | Codex handles its own model traffic. Optional observation uses a configured loopback service. Manual update checks and downloads use the project's GitHub release, GitHub API and GitHub release asset host. MewRelay sends no chat text or GitHub credentials to the updater. No analytics or automatic diagnostic uploads. |
-| Pro activation | Offline RSA signature verification. The Windows profile protects a random device identifier. The application stores its signed grant under %USERPROFILE%\.mewrelay. The issuer key is excluded from these builds. Keep device codes, licenses and profile files private. [Details](docs/activation.md) |
+| Pro activation | A free installation without a 2.0 activation makes no licensing requests. Activation sends a code digest and a signed device proof to `https://license.chriscamellia.us.ci`. Renewals use a license ID. Component requests add version and edition. The network provider sees normal connection metadata. The service keeps a second digest, last four characters, term, status, seat limits, pseudonymous device hashes, timestamps and administrative events. Trial history limits reuse per device key. No chat text, prompt, path, Codex account, CPU serial number or password enters these requests. Client credentials use a dedicated, non-exportable Windows CNG signing key. Windows DPAPI protects signed grants and downloaded components in `%LOCALAPPDATA%\MewRelay\License2`. Keep that profile private. [Renewal and device changes](docs/activation.md) |
 | Outbox and reading | Recoverable prompts and answers stay in process memory for up to one hour and 80 entries. Confirmed receipts release their draft fields. Revoking scope, changing the logged-in owner or using privacy mode clears affected recovery records. Pinned reading positions use hashed identifiers, timestamps and offsets inside the protected library. |
 | Quota | Only an explicit refresh queries the current Codex session. Reset reminders are session-only. Activation itself does not contact Codex. |
-| Updates | The installer is unsigned. The updater checks the expected repository and release, GitHub asset SHA-256, the checksum list and executable metadata. Matching hashes detect corruption. They cannot protect against a compromised publisher replacing all release assets. Use the public release page to compare downloads or build locally. |
+| Updates | Official 2.0+ in-app updates require a publisher-signed checksum list for the exact release tag, GitHub SHA-256 digests and matching Windows metadata. The verification key is pinned in the app. For a manual download, run `scripts/Verify-Release.ps1` from a trusted source checkout with the matching release files and `-Tag v2.0.0` or `-Tag v2.0.0-background.1`. Windows Authenticode signing is currently unavailable. A compromised Windows profile can still run untrusted programs. |
 | Cleanup | Settings can remain in `HKCU\Software\ChatRelay`. Uninstalling can leave the encrypted library and user-created shortcuts. A failed installation can leave a downloaded installer in `%LOCALAPPDATA%\MewRelay\Updates`. |
 
 ## Report a problem
@@ -32,7 +32,7 @@ Use synthetic examples in public issues. Never attach private chat screenshots, 
 
 ## 中文
 
-- Pro 授权仅离线验签。随机设备标识由 Windows 当前用户保护，签名授权与设备文件位于 %USERPROFILE%\.mewrelay。公开程序无签发私钥。设备码和授权文件请勿公开。[使用说明](docs/activation.md#简体中文)
+- 2.0 未激活时不访问授权服务。激活请求向 `https://license.chriscamellia.us.ci` 发送激活码校验值、设备公钥和签名。续验使用授权编号，组件请求还附带版本和渠道。网络服务商可见正常连接信息。服务保留二次校验值、激活码尾号、方案、状态、名额、设备公钥摘要、试用记录、时间和管理操作记录。授权请求不包含聊天、提示词、路径、Codex 账号、硬件序列号或密码。Windows 用户密钥库保存专用设备密钥。DPAPI 保护 `%LOCALAPPDATA%\MewRelay\License2` 内的授权票据与组件。切勿公开激活码和本机文件。[有效期与换机](docs/activation.md#简体中文)
 - 发送记录和可找回的草稿仅保存在内存中，最多 80 项，最长 1 小时。确认送达后释放对应草稿字段。切换登录、关闭预览权限或开启隐私模式时清理相应记录。阅读位置单独加密存入本机收藏库，保存哈希标识、时间和偏移量。
 - 额度页仅在主动刷新时查询当前 Codex 登录。到时提醒只限当前运行。
 - 预览和搜索通过只读方式查看本机记录。侧栏、选区和进度可能通过辅助功能或局部识别读取。程序不会在 Codex 聊天数据库里补写引用。只查看和分享你有权使用的资料。
@@ -41,5 +41,5 @@ Use synthetic examples in public issues. Never attach private chat screenshots, 
 - 拖出只填草稿。带标题的深度链接会向接收方提供聊天标题和原链接，支持富文本与纯文本格式。外部应用或无法确认的拖出需要你核对。个人路径、联系方式、密钥检查可能有遗漏。云端私密选文不创建链接。手动接收分享链接时，仅在倒计时内检查原客户端新复制的候选内容，无法替你验证链接来自哪条聊天、谁能访问。
 - 旧版菜单接收可能移动鼠标。它和兼容粘贴可能暂用系统剪贴板，历史工具可能保留副本。
 - 输入提示词或回答时，点击发送或按 Ctrl + Enter 会通过 Codex 的应用服务真实提交，可能消耗额度、使用工作区和调用工具。已排队的消息可能稍后才执行。关闭预览不会撤销消息，退出 MewRelay 可能中断由它发起的任务。键鼠、命令和文件等权限不会自动同意。不能在此处理的请求可能被拒绝，请回到原客户端操作。
-- 更新检查需要访问 GitHub，不会发送聊天正文或 GitHub 登录凭据。公开安装程序没有 Windows 代码签名，程序核对版本和 SHA-256 并向你确认。校验能发现文件损坏，不能防止发布账号失陷后安装包和校验值一起被替换。中断升级时可能在 `%LOCALAPPDATA%\MewRelay\Updates` 留下安装包。
+- 更新检查需要访问 GitHub，不会发送聊天正文或 GitHub 登录凭据。公开安装程序没有 Windows 代码签名，程序核对版本和 SHA-256 并向你确认。2.0 应用内更新还会核验与版本标签绑定的发布者签名。手动下载请用可信来源的 scripts/Verify-Release.ps1 核验清单和安装包。中断升级时可能在 `%LOCALAPPDATA%\MewRelay\Updates` 留下安装包。
 - 公开反馈请使用虚构示例，删除姓名、聊天编号、文件路径、令牌和截图中的个人信息。

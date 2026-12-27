@@ -63,7 +63,7 @@ sealed partial class DeskArt : IDisposable
         string name="MewRelay.Kitten."+(mode==DeskMode.Pastry?"pastry":"bonnet")+"."+pose+".png";
         Bitmap bmp;
         if(cache.TryGetValue(name,out bmp)) return bmp;
-        using(var stream=typeof(DeskArt).Assembly.GetManifestResourceStream(name))
+        using(var stream=System.Reflection.Assembly.GetEntryAssembly().GetManifestResourceStream(name))
         {
             if(stream==null) throw new InvalidDataException("Missing embedded kitten.");
             using(var png=new Bitmap(stream))

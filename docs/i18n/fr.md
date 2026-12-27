@@ -10,13 +10,13 @@ Survolez le titre d’une conversation dans la barre latérale de Codex. La bull
 
 ChatRelay devient MewRelay for Codex. Enregistrez vos brouillons, quittez l’ancienne version et lancez `MewRelay-Setup-x64.exe`. Les réglages et les favoris chiffrés sont conservés. Cliquez sur l’icône de la zone de notification pour ouvrir le panneau de contrôle. Un clic droit affiche jusqu’à six raccourcis. Le chaton et le centre d’activité ont accès aux mêmes conversations locales autorisées. Après un changement de compte, cliquez sur le titre pour suivre la tâche.
 
-> Les fonctions de base et les correctifs de la version 1.3 sont gratuits. Les outils avancés et la messagerie en arrière-plan de l’édition facultative nécessitent Pro. Importez la licence hors ligne du profil Windows actuel dans les paramètres. Changer de compte Codex conserve l’activation. [Pro](../activation.md)
+> MewRelay Free 2.0 reste open source sous licence MIT. Pour utiliser Pro et répondre en arrière-plan dans l’édition facultative, saisissez votre code MR2 dans le centre de contrôle. Le composant signé sera téléchargé automatiquement. Relancez l’application une fois les tâches terminées. L’activation suit le profil Windows lors du changement de compte Codex. L’ancien fichier reste valable pour la version 1.3. [Pro](../activation.md)
 
-### [Version facultative · Répondre en arrière-plan](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1)
+### [Version facultative · Répondre en arrière-plan](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v2.0.0-background.1)
 
 Envoyez un message depuis l’aperçu quand Codex est réduit ou affiche une autre discussion. Le programme met à jour MewRelay. Quittez complètement Codex, puis ouvrez **Codex (MewRelay)** pour activer le relais local. Le raccourci habituel reste disponible.
 
-### v1.3.0 · Changer de compte et répondre depuis l’aperçu
+### v2.0.0 · Changer de compte et répondre depuis l’aperçu
 
 1. Installez MewRelay ou décompressez le ZIP et lancez `MewRelay.exe`. Avant une mise à jour, terminez le transfert en cours et quittez l’ancienne version depuis la zone de notification.
 2. Faites glisser le titre vers la droite. Choisissez un lien, le texte Markdown, le dernier échange, les cinq derniers, un résumé de la tâche ou les fichiers modifiés. Vous pouvez déplacer la souris dès que vous relâchez le bouton. Si deux titres coïncident, vérifiez la date et l’espace de travail.

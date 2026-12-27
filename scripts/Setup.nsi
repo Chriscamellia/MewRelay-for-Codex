@@ -2,15 +2,15 @@ Unicode true
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
-BrandingText "MewRelay for Codex 1.3.0"
+BrandingText "MewRelay for Codex 2.0.0"
 Name "MewRelay for Codex"
 OutFile "..\dist\MewRelay-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\MewRelay"
-VIProductVersion "1.3.0.0"
+VIProductVersion "2.0.0.0"
 VIAddVersionKey "ProductName" "MewRelay for Codex"
-VIAddVersionKey "ProductVersion" "1.3.0"
+VIAddVersionKey "ProductVersion" "2.0.0"
 VIAddVersionKey "FileDescription" "MewRelay for Codex · Windows x64"
-VIAddVersionKey "FileVersion" "1.3.0"
+VIAddVersionKey "FileVersion" "2.0.0"
 VIAddVersionKey "LegalCopyright" "2026 MewRelay contributors"
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
@@ -295,7 +295,7 @@ Section "$(CoreTitle)" SecCore
     WriteUninstaller "$INSTDIR\Uninstall.exe"
     CreateShortcut "$SMPROGRAMS\MewRelay for Codex.lnk" "$INSTDIR\MewRelay.exe"
     WriteRegStr HKCU "${APPKEY}" "DisplayName" "MewRelay for Codex"
-    WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "1.3.0"
+    WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "2.0.0"
     WriteRegStr HKCU "${APPKEY}" "Publisher" "MewRelay contributors"
     WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "$INSTDIR\MewRelay.exe"

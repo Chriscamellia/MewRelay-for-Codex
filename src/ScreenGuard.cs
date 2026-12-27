@@ -33,7 +33,5 @@ partial class Relay
         if(pins!=null)pins.Clear();
         if(hub!=null && !hub.IsDisposed)hub.Close();
         CloseWorkspaces();
-        CancelUsage();
-        Outbox.Prune("",false);QuietRequest.Scope("",false);
     }
 }

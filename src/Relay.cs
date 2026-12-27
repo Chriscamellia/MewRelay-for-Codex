@@ -622,6 +622,7 @@ partial class Relay : Form
     public Relay()
     {
         Current=this;
+        ProAccess.Watch();
         AutoScaleMode = AutoScaleMode.None;
         AllowDrop=true;
         FormBorderStyle = FormBorderStyle.None;
@@ -1902,6 +1903,9 @@ partial class Relay : Form
     [STAThread]
     static void Main(string[] args)
     {
+#if !MEW_PRO
+        if(ProBootstrap.TryRun(args))return;
+#endif
         Native.SetProcessDpiAwarenessContext(new IntPtr(-4));
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);

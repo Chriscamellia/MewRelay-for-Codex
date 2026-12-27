@@ -95,7 +95,7 @@ foreach ($which in 'desktop','startup','menu') {
 }
 if ($wsh.CreateShortcut("$lab\startup.lnk").Arguments -ne '--background') { throw 'Login must start in the background' }
 if ((Get-ItemProperty -LiteralPath $reg).DisplayName -ne 'MewRelay for Codex') { throw 'Display name mismatch' }
-if ((Get-ItemProperty -LiteralPath $reg).DisplayVersion -ne '1.3.0') { throw 'Version mismatch' }
+if ((Get-ItemProperty -LiteralPath $reg).DisplayVersion -ne '2.0.0') { throw 'Version mismatch' }
 Invoke-MewRelayLabProcess "$lab\app\Uninstall.exe" @('/S', "_?=$lab\app")
 if (Test-Path -LiteralPath $reg) { throw 'Registry entry still present' }
 foreach ($f in 'menu.lnk','desktop.lnk','startup.lnk','app\MewRelay.exe','app\LICENSE','app\QUICKSTART.txt') {

@@ -27,8 +27,7 @@ partial class Relay
         {
             pins.Clear();
             if(hub!=null && !hub.IsDisposed) hub.Close();
-            if(work!=null && !work.IsDisposed)work.Close();
-            if(!PermitLocal){RevokeLocal();Outbox.Prune(ChatData.Owner(),false);}
+            if(!PermitLocal){RevokeLocal();}
             if(!PermitLocal && (loading || choices!=null || (loaded!=null && loaded.Local))) Reset();
         };
         tips.InboxChanged+=n=>UpdateTrayTitle();
@@ -53,7 +52,6 @@ partial class Relay
         if(value)
         {
             showSelection=0;
-            Outbox.Prune("",false);QuietRequest.Scope("",false);CancelUsage();
             CloseWorkspaces();
             EmptyShelf();
         }

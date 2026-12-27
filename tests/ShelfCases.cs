@@ -65,7 +65,6 @@ static partial class Suite
             var peer=new ChatRef{Id=Guid.NewGuid().ToString(),Workspace=recipient.Workspace,Title=recipient.Title};
             string pair=Destination.Key(after,recipient);
             Expect(pair!="" && pair!=Destination.Key(after,peer) && !Library.Seen(Destination.Key(after,peer)).Any(),"different recipients never share progress");
-            Expect(Library.Undo(pair) && RelayDraft.Read(after,ShareKind.Delta,true,recipient).Text.Contains("Edited part") && !Library.Undo(pair),"undo restores the previous checkpoint once");
             Expect(Library.ClearMarks() && !Library.Seen(pair).Any(),"receipt reset");
             Expect(!shelf.Expire(now.AddMinutes(29)) && shelf.Expire(now.AddMinutes(30)) && shelf.Count==0,"30-minute expiry");
             Expect(Library.Save("Design","Readable clip marker") && Library.Save("Design","Readable clip marker"),"save favorite");

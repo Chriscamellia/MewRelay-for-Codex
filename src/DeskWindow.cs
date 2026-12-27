@@ -186,9 +186,6 @@ sealed partial class DeskWindow : Form
         if(moved) {Remember();return;}
         if(data==null || Preferences.Privacy) return;
         string key=board.At(layout,PointToScreen(e.Location),data.Jobs);
-        if(key==pressedKey && key==DeskBoard.Icon && reader==null && data.Waiting>0 && ProAccess.Active && Relay.Current!=null &&
-            (mode==DeskMode.Strip || origin.Y>=layout.Icon.Top+layout.Scale*98))
-        {Relay.Current.Work("focus");return;}
         if(key==pressedKey) ActivateTarget(key);
     }
     void ActivateTarget(string key)

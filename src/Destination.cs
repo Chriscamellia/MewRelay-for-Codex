@@ -48,10 +48,9 @@ internal static class Destination
 internal sealed partial class TargetPicker:Surface
 {
     readonly Label headingText,detail,context,origin;
-    int revision;
     readonly TextBox query;
     readonly ListBox chats;
-    readonly Button select,back,undo,swap;
+    readonly Button select,back;
     readonly List<ChatRef> targets;
     ChatRef source;
     internal ChatRef Source {get{return source;}}
@@ -68,12 +67,10 @@ internal sealed partial class TargetPicker:Surface
         context=LabelFor("");context.ForeColor=muted;
         origin=LabelFor("");origin.ForeColor=muted;
         context.UseMnemonic=origin.UseMnemonic=headingText.UseMnemonic=false;
-        swap=ButtonFor(Ux.L("换方向","Reverse","入れ替え","방향 전환")+" · Pro",Swap);swap.Visible=!confirm;
         detail=LabelFor("");detail.ForeColor=accent;
         query=Attach(new TextBox{AccessibleName=Ui.T("快速搜索","Quick search"),MaxLength=140});
         chats=Attach(new ListBox{IntegralHeight=false,HorizontalScrollbar=true,BorderStyle=BorderStyle.None});
         select=ButtonFor("",SelectChat);Primary(select);
-        undo=ButtonFor(Ux.L("撤回进度","Undo progress","記録を戻す","진행 취소")+" · Pro",Undo);
         back=ButtonFor(Ux.L("取消","Cancel","キャンセル","취소"),Close);
         query.TextChanged+=(s,e)=>LoadRows(null);chats.SelectedIndexChanged+=(s,e)=>ExplainSelection();
         guard.Tick+=(s,e)=>{try{if(Preferences.Privacy || owner!=ChatData.Owner() || permit && !Preferences.Flag("LocalPreview"))Close();}catch{Close();}};
@@ -105,49 +102,6 @@ internal sealed partial class TargetPicker:Surface
         }
         chats.EndUpdate();ExplainSelection();
     }
-    internal static string Preview(ChatRef row,bool allow)
-    {
-        if(!ProAccess.Active || Preferences.Privacy || !Catalog.Valid(row,allow))return "";
-        using(var db=new TipStore(ClientFiles.History))
-        {
-            // Only sample the latest turn. Never attribute an earlier reply to it.
-            var turns=db.Query(@"SELECT turn_id,started_at FROM thread_turns WHERE thread_id=? ORDER BY rollout_ordinal DESC LIMIT 1",row.Id);
-            if(turns.Count!=1)return "";
-            long seconds;
-            string stamp=Int64.TryParse(turns[0][1],out seconds) && seconds>0 && seconds<=253402300799L?ReadPosition.When(seconds*1000):"—";
-            var parts=db.Query(@"SELECT substr("+Transcript.Body+@",1,8192) FROM thread_items
-                WHERE thread_id=? AND turn_id=? AND item_type IN ('userMessage','agentMessage') AND json_valid(item_json)
-                ORDER BY rollout_ordinal DESC,item_id DESC LIMIT 8",row.Id,turns[0][0]);
-            var text=parts.Select(p=>BubbleInfo.Clean(Transcript.Visible(p[0]),100)).FirstOrDefault(s=>s!="");
-            return !Preferences.Privacy && Catalog.Valid(row,allow)?stamp+"   "+(text??"…"):"";
-        }
-    }
-    async void Compare(ChatRef from,ChatRef to,int ticket)
-    {
-        try
-        {
-            await System.Threading.Tasks.Task.Delay(110);
-            if(ticket!=revision || IsDisposed || !Visible || Preferences.Privacy || !ProAccess.Active)return;
-            var pair=await System.Threading.Tasks.Task.Run(()=>new[]{Preview(from,permit),Preview(to,permit)});
-            if(ticket!=revision || IsDisposed || !Visible || Preferences.Privacy || !ProAccess.Active ||
-                owner!=ChatData.Owner() || permit && !Preferences.Flag("LocalPreview") ||
-                !Catalog.Valid(from,permit) || !Catalog.Valid(to,permit))return;
-            origin.Text=Ux.L("来源","From","送信元","출발")+"  "+pair[0];
-            context.Text=Ux.L("接收","To","宛先","대상")+"  "+pair[1];
-        }
-        catch { /* Keep the explicitly selected chat labels if history is unavailable. */ }
-    }
-    void Swap()
-    {
-        var to=Current;
-        if(confirm || to==null || !ProAccess.Require(night) || Preferences.Privacy || owner!=ChatData.Owner() ||
-            !Catalog.Valid(source,permit) || !Catalog.Valid(to,permit))return;
-        var before=source;
-        targets.Remove(to);targets.Insert(0,before);
-        source=to;
-        headingText.Text=BubbleInfo.Clean(source.Title,56)+"   →";
-        query.Clear();LoadRows(before);
-    }
     void ExplainSelection()
     {
         var to=Current;
@@ -155,9 +109,8 @@ internal sealed partial class TargetPicker:Surface
         bool any=false,old=false;
         try{any=key!="" && Library.Seen(key).Count>0;old=!any && Library.Seen(Library.Source(source)).Count>0;}
         catch{key="";}
-        select.Enabled=key!="";undo.Enabled=any;swap.Enabled=key!="";
-        int ticket=++revision;origin.Text=source.Caption;
-        if(to!=null && ProAccess.Active)Compare(source,to,ticket);
+        select.Enabled=key!="";
+        origin.Text=source.Caption;
         Kind=any?ShareKind.Delta:ShareKind.Markdown;
         context.Text=to==null?Ux.L("按标题、项目、日期或末尾编号筛选接收方","Filter by destination, project, date or short ID","タイトル・プロジェクト・日付・IDで絞り込み","제목, 프로젝트, 날짜 또는 ID로 필터"):to.Caption;
         detail.Text=confirm?Ux.L("请先确认草稿确实放入此聊天。此操作只记进度，不发送消息。","Confirm only after checking the draft. This does not send it.","下書きを確認してから進捗のみを記録します。送信はしません。","초안을 확인하세요. 진행만 기록하며 전송하지 않습니다."):
@@ -173,20 +126,12 @@ internal sealed partial class TargetPicker:Surface
         if(to==null || Preferences.Privacy || owner!=ChatData.Owner() || !Catalog.Valid(to,permit) || !confirm && !Catalog.Valid(source,permit))return;
         Chosen=to;DialogResult=DialogResult.OK;Close();
     }
-    void Undo()
-    {
-        var to=Current;
-        if(to==null || !ProAccess.Require(night) || Preferences.Privacy || owner!=ChatData.Owner() || !Catalog.Valid(to,permit))return;
-        if(MessageBox.Show(this,Ux.L("只撤回这对聊天上次记录的进度，不改动任何聊天。继续吗？","Undo the last checkpoint for this pair? Both chats stay intact.","この組み合わせの前回の記録のみ取り消しますか？","두 채팅의 마지막 진행 기록만 취소할까요?"),Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
-        if(Library.Undo(Destination.Key(source,to)))ExplainSelection();
-        else detail.Text=Ux.L("没有更早的可撤回记录","No earlier checkpoint","以前の記録はありません","이전 기록 없음");
-    }
     void Arrange()
     {
-        Place(headingText,20,12,W-(confirm?40:180),35);Place(swap,W-157,12,137,35);Place(query,20,53,W-40,33);Place(chats,20,96,W-40,H-281);
+        Place(headingText,20,12,W-40,35);Place(query,20,53,W-40,33);Place(chats,20,96,W-40,H-281);
         Place(origin,20,H-180,W-40,26);
         Place(context,20,H-151,W-40,26);Place(detail,20,H-123,W-40,55);
-        Place(undo,20,H-58,165,38);Place(back,W-276,H-58,98,38);Place(select,W-168,H-58,148,38);
+        Place(back,W-276,H-58,98,38);Place(select,W-168,H-58,148,38);
     }
     protected override void Dispose(bool disposing){if(disposing)guard.Dispose();base.Dispose(disposing);}
 }

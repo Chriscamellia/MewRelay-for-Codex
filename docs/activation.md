@@ -1,23 +1,26 @@
-# MewRelay 1.3 · Offline activation / 离线激活
+# MewRelay 2.0 · Pro activation / Pro 激活
 
 [English](#english) · [简体中文](#简体中文) · [Privacy / 隐私](../SECURITY.md)
 
 ## English
 
-**Already using a background build?** From 1.3, the original Windows shortcut, basic previews, transfers and fixes stay available without activation. Background replies via **Codex (MewRelay)** now require Pro. Obtain a license before upgrading if you rely on that path. Previous releases and the [MIT license](../LICENSE) remain available. Standard users stay on the standard channel.
+**Free works without a code.** Both installers contain the MIT-licensed Free app and an activation screen. Advanced tools are in a separate closed-source component. To reply while Codex is minimized or another chat is in view, choose the [optional background edition](background-replies.md#reply-in-the-background). A Pro code never switches editions.
 
-**Upgrading from background 1.2.3?** Its updater points to the standard installer. To keep the linked shortcut, choose `MewRelay-Background-Setup-x64.exe` from the [optional release](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1). Finish tasks, save drafts and exit both Codex and MewRelay before installing.
+### Activate with one code
 
-To get a code first, finish work and quit both apps. Extract the [standard portable ZIP](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0) and open the extracted `MewRelay.exe`. Open its control center from the tray, obtain a code and import the license. Quit the portable copy before installing a background build, keeping the same Windows profile.
+1. Obtain an MR2 code privately from the issuer. Keep the full code out of screenshots, issues and chat logs. MewRelay has no checkout or billing.
+2. Click the tray icon and choose **General → Activate Pro**. Enter the code and select **Activate & install**. The app downloads the component for your exact version and edition, verifies the publisher signature and saves it in your Windows profile.
+3. Save drafts and finish current tasks. Exit MewRelay and any linked Codex instance, including the tray. Reopen MewRelay, or open **Codex (MewRelay)** for the optional background edition. Wait for **Connected** before sending in the background.
+4. One Windows profile uses one device seat across both editions. Changing Codex accounts leaves that seat in place. After switching editions, choose **Refresh license** to fetch the matching component if needed. A link preserves the original chat permissions. Use authorized local text to carry context between accounts.
 
-### Import a license
+**Coming from 1.x.** Existing 1.3 license files stay with 1.3. Obtain an MR2 code before upgrading if you depend on Pro. A 1.2.3 background installation checks the standard channel, so use the [background installer](background-replies.md#reply-in-the-background) manually. The [earlier MIT releases](https://github.com/Chriscamellia/MewRelay-for-Codex/releases) and their contributor notices remain available.
 
-1. Click the tray icon. Search for **Offline activation** or open **General → Offline activation**.
-2. Select the device code and press Ctrl + C. Send only this code privately to the publisher through an agreed channel. Keep it out of issues and screenshots. Never provide a password, token, chat or account file.
-3. Select **Import license**, choose the returned `.mewlicense` file and check for **Pro active**. A file issued to a different profile or with an invalid signature is rejected. The same profile can run either edition with one license.
-4. For background replies, install the [optional build](background-replies.md#reply-in-the-background), finish ongoing work, fully exit Codex and start it using **Codex (MewRelay)**. Existing sessions are never silently attached.
+### Expiration, offline use and device changes
 
-A random installation identifier is protected by Windows for this user profile in `%USERPROFILE%\.mewrelay\device.dpapi`. The signed grant lives alongside it in `pro.mewlicense`. No hardware queries, Codex credentials, account ID, payment service or activation server are used. Changing Codex accounts does not change this Windows profile. A new profile or a lost device file needs a newly issued grant. Installing the portable ZIP still uses this profile for Pro.
+- Terms start at first activation. Trials last 7 days, monthly codes 30 days and annual codes 365 days. Lifetime codes have no subscription end. All customer codes use signed, renewable offline tickets.
+- The app attempts renewal after 12 hours when running. Offline access lasts up to 7 days from the last successful check, or 24 hours for a trial, and never beyond the subscription. Free remains available when a ticket expires. Connect and select **Refresh license** to renew. If the component is ready but not running, reopen the app.
+- A freeze, revocation or device removal stops renewal and further downloads. A previously issued offline ticket can remain valid until its cutoff. For a replacement PC, ask the issuer to unbind the old device. If a code leaked, request a replacement. Share only the last four characters through your regular private channel.
+- The licensing service handles a code digest, random device public key, entitlement identifier and release details. Keep the local Windows user profile secure. No chat text, Codex login, project paths or prompts are included. See [privacy and verification](../SECURITY.md).
 
 ### What to use
 
@@ -33,24 +36,25 @@ A random installation identifier is protected by Windows for this user profile i
 | Reply in a different or minimized desktop chat | **Pro + optional background edition** with the dedicated launcher and a connected session. |
 | Verify the connection or stage an update | **Connections** shows login, signals and edition. Only a manually confirmed installer is staged. Updates take effect on a fresh manual launch after exiting. You can cancel a staged update. |
 
-All fixes are free. The activation check applies to these distributed binaries. Source and earlier contributions stay under MIT. The public app contains only the verification key. Offline grants have no expiry, remote revocation or online check. There is no checkout or price list.
-
 ## 简体中文
 
-**已经在用旧后台版？** 从 1.3 起，通过 **Codex (MewRelay)** 在后台收发需要 Pro。依赖这个入口的用户，请先取得授权再升级。普通版不会自动换成后台版。旧版本和 [MIT 许可证](../LICENSE) 均保留。
-
-**从后台版 1.2.3 升级**　旧版「检查更新」指向普通版。要保留后台入口，请在[选装发布页](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1)手动选 `MewRelay-Background-Setup-x64.exe`。等任务结束，保存草稿并完全退出 Codex 和喵传后再安装。
-
-还没有设备码时，等旧版任务结束并完全退出 Codex 和喵传，解压[普通免安装包](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0)，双击解压目录内的 `MewRelay.exe`，从托盘打开管理台取得设备码。可以先导入授权，退出免安装版后再决定是否安装后台版。请使用同一个 Windows 用户。
+**Free 无需激活。** 两个安装包都包含 MIT 开源的 Free 和激活入口。高级工具通过独立闭源组件交付。需要在 Codex 最小化或切到其他聊天时收发，请单独安装[后台版](background-replies.md#用气泡在后台回复)。激活不会替你切换渠道。
 
 ### 如何激活
 
-1. 单击托盘图标，搜「离线激活」，也可以从「通用设置 → 离线激活」进入。
-2. 选中设备码，按 Ctrl + C。只通过与发布者约定的私密渠道提供这个码。不要发到公开 Issue、截图或评论里。无需提供账号、密码、令牌或聊天文件。
-3. 点「导入授权文件」，选发布者返回的 `.mewlicense`。看到「Pro 已激活」即可。两个版本共用一份授权，设备码不符、签名无效会拒绝导入。
-4. 需要后台回复时另装[选装版](background-replies.md#用气泡在后台回复)。等任务结束，完全退出 Codex，再从 **Codex (MewRelay)** 进入。当前会话不会被自动接管。
+1. 私下向签发人取得 MR2 激活码。请勿把完整激活码发到公开 Issue、截图或聊天记录。软件没有接入购买或自动扣费。
+2. 单击托盘图标，打开「通用设置 → 激活 Pro」，输入激活码，点「激活并安装」。喵传自动下载与当前版本、渠道对应的组件，核对发布签名后保存到本机。
+3. 保存草稿，等任务完成后完全退出喵传与联动的 Codex，包括系统托盘。重新打开喵传。选装后台版请从 **Codex (MewRelay)** 启动，看到「已连接」再用后台回复。
+4. 同一台电脑的同一 Windows 用户在两版间共用一个设备名额。切换 Codex 账号不用重新激活。换渠道后如果缺少组件，点「刷新授权」再重开。深度链接沿用原聊天权限。跨账号交接正文请使用获准使用的本机记录。
 
-设备码是本机随机生成的标识，使用 Windows 当前用户保护。设备文件为 `%USERPROFILE%\.mewrelay\device.dpapi`，签名授权为同目录下的 `pro.mewlicense`。激活时不扫描硬件，不读取 Codex 账号，不联网。切换 Codex 账号不影响授权。换 Windows 用户、重装系统或丢失设备文件后，需要重新签发。免安装版也使用同一用户目录。
+**从 1.x 升级**　1.3 的授权文件继续用于旧版。依赖 Pro 的用户请先取得 MR2 激活码。1.2.3 后台版的更新入口指向普通版，保留后台功能时需要手动选择[后台安装包](background-replies.md#用气泡在后台回复)。[历史 MIT 版本](https://github.com/Chriscamellia/MewRelay-for-Codex/releases)和贡献者署名保留。
+
+### 有效期、断网和换电脑
+
+- 从首次激活起算，试用 7 天，月度 30 天，年度 365 天。永久码没有订阅到期日。客户授权均需定期联网续验。
+- 程序运行时会在上次成功校验 12 小时后尝试续验。断网最多使用 7 天，试用最多 24 小时，且不超过授权截止日。过期后仍可使用 Free。联网后点「刷新授权」，若组件就绪但尚未载入，请重开喵传。
+- 冻结、停用、解绑会阻止新的续验和下载。已离线的设备可能用到本轮截止。换电脑请联系签发人解绑。若激活码泄露，请申请换码。联系时先私下提供尾号四位。
+- 授权服务处理激活码校验值、随机设备公钥、授权编号和版本信息。聊天、提示词、项目路径和 Codex 登录信息均不随激活请求发送。详见[隐私和校验说明](../SECURITY.md)。
 
 ### 使用范围
 
@@ -65,5 +69,3 @@ All fixes are free. The activation check applies to these distributed binaries. 
 | 看额度和设提醒 | **Pro → 额度 → 刷新**。仅查询当前登录。额度用尽且有可靠的恢复时间时，才可在本次运行内提醒。不会切号或补发。 |
 | Codex 最小化或查看其他聊天时回复 | **Pro + 选装后台版**。需从专用入口启动并成功连接。 |
 | 连接体检、下次启动更新 | **连接与更新** 显示登录、任务信号和安装渠道。本人确认后才准备更新，完全退出后下次手动打开生效，可取消。 |
-
-修复全部免费。离线激活约束这次发布的程序。项目源码和既有贡献沿用 MIT，公开程序仅含验证公钥。当前授权没有到期时间或远程撤销，不接支付，也没有定价。

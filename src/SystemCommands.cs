@@ -89,7 +89,7 @@ partial class Relay
             new[]{T("跟随系统","System"),T("浅色","Light"),T("深色","Dark")},
             ()=>Array.IndexOf(themes,tips.Theme),i=>tips.SetTheme(themes[i]));
         var activate=set.Add(Section.General,"activate",ProAccess.Caption,
-            Ux.L("查看设备码，导入普通版与后台版通用的 Pro 授权。","View the device code or import a Pro license for both editions.","デバイスコードを表示して両版共通のライセンスを読み込みます。","기기 코드를 확인하고 두 버전 공용 인증을 가져옵니다."),
+            Ux.L("用激活码安装 Pro，或查看普通版和后台版共用的授权。","Activate Pro or check the license for both editions.","コードで Pro を認証し、両版共通のライセンスを確認します。","코드로 Pro를 인증하거나 두 버전의 공용 라이선스를 확인합니다."),
             "Pro 付费 授权 解锁 高级 注册 license activate",()=>ProAccess.Show(Dark));
         activate.Count=()=>ProAccess.Active?Ux.L("已激活","Active","有効","활성"):"Pro";
         set.Select(Section.General,"language","语言 / Language",

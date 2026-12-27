@@ -10,13 +10,13 @@
 
 ChatRelay 已更名為 MewRelay for Codex（喵傳）。先儲存草稿、結束舊版，再執行 `MewRelay-Setup-x64.exe`，會沿用原有設定及加密收藏。按一下系統匣圖示開啟管理台，按右鍵使用最多六個快捷項目。小貓沿用任務中心的本機預覽範圍，切換帳號後可點任務標題查看進度。
 
-> 1.3 基本功能和修正免費。進階工具與選裝版背景收發需 Pro。從「一般設定」匯入為目前 Windows 使用者簽發的離線授權。切換 Codex 帳號不必重新啟用。 [Pro](../activation.md)
+> MewRelay Free 2.0 持續以 MIT 授權開源。進階工具和選裝版的背景回覆需 Pro。在管理台按「啟用 Pro」並輸入 MR2 啟用碼，即可取得已簽署的專屬元件。等工作完成後再重新開啟。同一 Windows 使用者切換 Codex 帳號時不必重新啟用。舊授權檔仍適用於 1.3。 [Pro](../activation.md)
 
-### [選用版 · 背景回覆](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1)
+### [選用版 · 背景回覆](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v2.0.0-background.1)
 
 可在 Codex 最小化或查看其他聊天時，直接從預覽傳送訊息及回答問題。安裝程式會更新喵傳。完全結束 Codex 後，從 **Codex (MewRelay)** 啟動即可在本機轉送訊息。一般捷徑維持原有功能。 請在 Windows 的「應用程式執行別名」中啟用 `chatgpt-desktop.exe`。
 
-### v1.3.0 · 跨帳號中轉與直接回覆
+### v2.0.0 · 跨帳號中轉與直接回覆
 
 1. 安裝或解壓縮後執行 `MewRelay.exe`。舊版使用者請先完成中轉，再從系統匣結束舊版。
 2. 將側邊欄的聊天標題往右拖，放在深層連結、Markdown、最近一輪、五輪、待辦或檔案上。鬆開後即可移動滑鼠。同名時請核對工作區、日期和編號。
