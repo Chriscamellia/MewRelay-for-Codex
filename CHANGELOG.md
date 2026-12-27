@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.3-background.1 · 2026-12-27 · Optional Windows download
+
+- The first-run tray tip and three lines in the empty transfer guide now appear in Japanese and Korean. Thanks to [@PPH110](https://github.com/PPH110) for the translations and regression tests in [#3](https://github.com/Chriscamellia/MewRelay-for-Codex/pull/3), which resolves [#2](https://github.com/Chriscamellia/MewRelay-for-Codex/issues/2).
+- Windows builds now check literal UI messages for missing or empty Japanese and Korean translations, including calls through local wrappers.
+- The optional shortcut now verifies the registered Windows app execution alias for ChatGPT before launch. Its failure message is also localized. If MewRelay cannot verify the ChatGPT launch entry, search Windows Settings for **App execution aliases** and check that `chatgpt-desktop.exe` is enabled. If the entry is missing, update ChatGPT and try again.
+- Finish your work and exit Codex and MewRelay before running the optional installer. Start **Codex (MewRelay)** to use background replies. Standard updates skip this prerelease.
+
 ## 1.2.1-background.1 · 2026-12-19 · Optional Windows download
 
 - Keep a direct prompt visible until the target chat records the matching message. A delayed receipt can only clear the submitted text. When a check times out, the draft becomes editable again without an automatic retry.

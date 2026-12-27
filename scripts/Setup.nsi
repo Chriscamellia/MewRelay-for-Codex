@@ -2,15 +2,15 @@ Unicode true
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
-BrandingText "MewRelay 1.2.2 · Background replies"
+BrandingText "MewRelay 1.2.3 · Background replies"
 Name "MewRelay for Codex · Background"
 OutFile "..\dist\MewRelay-Background-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\MewRelay"
-VIProductVersion "1.2.2.0"
+VIProductVersion "1.2.3.0"
 VIAddVersionKey "ProductName" "MewRelay for Codex"
-VIAddVersionKey "ProductVersion" "1.2.2"
+VIAddVersionKey "ProductVersion" "1.2.3"
 VIAddVersionKey "FileDescription" "MewRelay for Codex · Windows x64"
-VIAddVersionKey "FileVersion" "1.2.2"
+VIAddVersionKey "FileVersion" "1.2.3"
 VIAddVersionKey "LegalCopyright" "2026 MewRelay contributors"
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
@@ -265,7 +265,7 @@ Section "$(CoreTitle)" SecCore
         ${EndIf}
     ${EndIf}
     WriteRegStr HKCU "${APPKEY}" "DisplayName" "MewRelay for Codex"
-    WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "1.2.2"
+    WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "1.2.3"
     WriteRegStr HKCU "${APPKEY}" "Publisher" "MewRelay contributors"
     WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "$INSTDIR\MewRelay.exe"
@@ -396,6 +396,7 @@ Function .onInit
         ${If} $4 != "1.2.0.0"
         ${AndIf} $4 != "1.2.1.0"
         ${AndIf} $4 != "1.2.2.0"
+        ${AndIf} $4 != "1.2.3.0"
             SetErrorLevel 3
             Abort
         ${EndIf}

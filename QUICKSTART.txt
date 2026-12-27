@@ -1,4 +1,4 @@
-﻿MewRelay for Codex   ·   Background replies / 可选后台回复版   ·   Windows x64   ·   1.2.2
+﻿MewRelay for Codex   ·   Background replies / 可选后台回复版   ·   Windows x64   ·   1.2.3
 English / 简体中文 / 繁體中文 / 日本語 / 한국어
 
 Moving from ChatRelay? Finish transfers and save drafts before quitting the old tray app.
@@ -59,6 +59,7 @@ Switch accounts. Keep the context.
 
 繁體中文
 完全結束 Codex 後，從 Codex (MewRelay) 啟動。看到「已連接」後，可在最小化或檢視其他聊天時回覆。原捷徑保留一般模式。
+請在 Windows 的「應用程式執行別名」中啟用 chatgpt-desktop.exe。
 從 ChatRelay 升級時，先儲存草稿並結束舊版，再執行新安裝程式。按一下系統匣圖示開啟管理台，按右鍵使用快捷項目。
 有權使用的本機聊天可先拖入 MD 再換帳號，也可以換好帳號後開啟其他帳號的本機預覽，再從快速搜尋拖出。
 雲端聊天優先拖曳選取的文字。分享連結接收須手動開啟。送出或 Ctrl + Enter 會真的將回覆提交給 Codex。
@@ -66,6 +67,7 @@ Switch accounts. Keep the context.
 
 日本語
 Codex を完全に終了し、Codex (MewRelay) から起動します。接続後は最小化中や他の会話を見ながらでも返信できます。元のショートカットで通常起動できます。
+Windows の「アプリ実行エイリアス」で chatgpt-desktop.exe を有効にしておいてください。
 ChatRelay の下書きを保存し、旧版を終了してから新しいインストーラーを実行します。トレイのアイコンをクリックすると設定、右クリックでショートカットを開けます。
 許可されたローカル履歴は、切り替え前に MD へドラッグするか、切り替え後に別アカウントのローカル表示を有効にして検索できます。
 クラウドでは選択した文章を渡せます。共有リンクの受信は手動です。送信または Ctrl + Enter で実際に Codex に送ります。
@@ -73,6 +75,7 @@ ChatRelay の下書きを保存し、旧版を終了してから新しいイン�
 
 한국어
 Codex를 완전히 종료한 후 Codex (MewRelay)로 시작하세요. 연결되면 최소화하거나 다른 대화를 보면서 답할 수 있습니다. 일반 모드는 원래 바로 가기를 사용하세요.
+Windows의 앱 실행 별칭에서 chatgpt-desktop.exe를 켜 두세요.
 ChatRelay 초안을 저장하고 기존 앱을 종료한 뒤 새 설치 프로그램을 실행하세요. 트레이 아이콘을 클릭하면 설정, 오른쪽 클릭하면 바로가기가 열립니다.
 허용된 로컬 대화는 계정을 바꾸기 전에 MD로 끌거나, 바꾼 후 다른 계정의 로컬 미리보기를 켜고 검색해서 끌 수 있습니다.
 클라우드에서는 선택한 텍스트를 옮길 수 있습니다. 공유 링크 수신은 수동입니다. 전송 또는 Ctrl + Enter를 누르면 Codex에 실제 제출됩니다.
