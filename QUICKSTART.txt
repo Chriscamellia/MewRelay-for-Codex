@@ -1,13 +1,13 @@
-﻿MewRelay for Codex   ·   Background replies / 可选后台回复版   ·   Windows x64   ·   1.3.0
+MewRelay for Codex   ·   Background replies / 可选后台回复版   ·   Windows x64   ·   2.0.0
 English / 简体中文 / 繁體中文 / 日本語 / 한국어
 
-Basic tools and fixes are free. In 1.3, advanced tools and optional background messaging require Pro.
-Click the tray icon. Try a handoff uses fictional chats and never sends. For Pro, import your signed file under General > Offline activation.
-The same Windows profile can switch Codex accounts without reactivation. Keep the device code private.
+Free 2.0 is open source. Advanced tools and optional background messaging use a separate Pro component.
+Click the tray icon. Try a handoff uses fictional chats. To use Pro, open General > Activate Pro, enter your MR2 code and choose Activate & install.
+Finish tasks, exit MewRelay and linked Codex, then reopen. Switching Codex accounts on this Windows profile uses the same seat. Keep your code private. Old license files stay with 1.3.
 With an update staged, save drafts and exit when ready. The next manual launch can install it. Cancel it in Connections.
 
-两版基础功能和修复免费。1.3 的高级功能和选装版后台收发需要 Pro。点托盘图标搜「试一次中转」可免登录练习。
-打开「通用设置 → 离线激活」，导入本 Windows 用户的签名授权。切换 Codex 账号不用重新激活。请勿公开设备码。
+Free 2.0 开源，基础工具和修复免费。点托盘图标搜索「试一次中转」即可练习。进阶工具和选装后台版收发需要单独的 Pro 组件。
+「通用设置 → 激活 Pro」输入 MR2 码并安装。等任务结束，完全退出喵传和联动的 Codex，再重新打开。切换 Codex 账号共用本机授权。激活码请勿公开，旧文件仍用于 1.3。
 「连接与更新」可取消已准备的安装包。保留草稿、等任务结束后退出，下次手动启动时更新。
 
 Moving from ChatRelay? Finish transfers and save drafts before quitting the old tray app.
@@ -65,7 +65,7 @@ Switch accounts. Keep the context.
    旧版接收和兼容粘贴会使用剪贴板。准备更新前会核对 GitHub 校验值并征求确认。
 
 繁體中文
-1.3 基本功能和修正免費。進階工具與選裝版背景收發需 Pro。從「一般設定」匯入為目前 Windows 使用者簽發的離線授權。切換 Codex 帳號不必重新啟用。
+MewRelay Free 2.0 持續以 MIT 授權開源。進階工具和選裝版的背景回覆需 Pro。在管理台按「啟用 Pro」並輸入 MR2 啟用碼，即可取得已簽署的專屬元件。等工作完成後再重新開啟。同一 Windows 使用者切換 Codex 帳號時不必重新啟用。舊授權檔仍適用於 1.3。
 完全結束 Codex 後，從 Codex (MewRelay) 啟動。看到「已連接」後，可在最小化或檢視其他聊天時回覆。原捷徑保留一般模式。
 請在 Windows 的「應用程式執行別名」中啟用 chatgpt-desktop.exe。
 從 ChatRelay 升級時，先儲存草稿並結束舊版，再執行新安裝程式。按一下系統匣圖示開啟管理台，按右鍵使用快捷項目。
@@ -74,7 +74,7 @@ Switch accounts. Keep the context.
 排隊不代表已執行。權限請回原視窗核對。暫存架每項保留 30 分鐘。
 
 日本語
-1.3 の基本機能と不具合修正は無料です。高度な機能とオプション版のバックグラウンド送受信には Pro が必要です。設定から現在の Windows ユーザー用のライセンスを読み込めます。Codex のアカウント切り替え後も有効です。
+MewRelay Free 2.0 は MIT ライセンスのオープンソースです。高度な機能やオプション版のバックグラウンド返信には Pro が必要です。管理画面の「Pro を認証」で MR2 コードを入力すると、署名済みの専用コンポーネントを取得します。作業後に再起動してください。同じ Windows ユーザーなら Codex のアカウントを切り替えても認証は有効です。旧ライセンスファイルは 1.3 用です。
 Codex を完全に終了し、Codex (MewRelay) から起動します。接続後は最小化中や他の会話を見ながらでも返信できます。元のショートカットで通常起動できます。
 Windows の「アプリ実行エイリアス」で chatgpt-desktop.exe を有効にしておいてください。
 ChatRelay の下書きを保存し、旧版を終了してから新しいインストーラーを実行します。トレイのアイコンをクリックすると設定、右クリックでショートカットを開けます。
@@ -83,7 +83,7 @@ ChatRelay の下書きを保存し、旧版を終了してから新しいイン�
 キューへの登録後は元のチャットで実行状況を確認してください。権限の確認も元の画面で行います。棚の保存期間は 30 分です。
 
 한국어
-1.3의 기본 기능과 오류 수정은 무료입니다. 고급 기능과 선택 버전의 백그라운드 송수신에는 Pro가 필요합니다. 설정에서 현재 Windows 사용자용 오프라인 인증 파일을 가져오세요. Codex 계정을 변경해도 인증은 유지됩니다.
+MewRelay Free 2.0은 MIT 라이선스로 공개됩니다. 고급 기능과 선택 설치 버전의 백그라운드 답장에는 Pro가 필요합니다. 관리 화면의 ‘Pro 인증’에서 MR2 코드를 입력하면 서명된 구성 요소가 자동으로 다운로드됩니다. 작업을 마친 후 앱을 다시 여세요. 같은 Windows 사용자라면 Codex 계정을 바꿔도 인증이 유지됩니다. 기존 파일은 1.3용입니다.
 Codex를 완전히 종료한 후 Codex (MewRelay)로 시작하세요. 연결되면 최소화하거나 다른 대화를 보면서 답할 수 있습니다. 일반 모드는 원래 바로 가기를 사용하세요.
 Windows의 앱 실행 별칭에서 chatgpt-desktop.exe를 켜 두세요.
 ChatRelay 초안을 저장하고 기존 앱을 종료한 뒤 새 설치 프로그램을 실행하세요. 트레이 아이콘을 클릭하면 설정, 오른쪽 클릭하면 바로가기가 열립니다.

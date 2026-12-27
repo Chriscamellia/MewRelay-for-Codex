@@ -43,14 +43,13 @@ static class WorkMenu
 
 partial class Relay
 {
-    WorkPanel work;
     internal void Work(string page,ChatRef focus=null,string fileKey="")
     {
         if(!WorkMenu.Ids.Contains(page) || Preferences.Privacy || IsDisposed || Locked)return;
-        if(page!="connection" && !ProAccess.Require(Dark))return;
-        if(work==null || work.IsDisposed)work=new WorkPanel(this);
-        work.SelectPage(page,focus,fileKey);
-        ShowRequestedTool(work);
+        if(page!="connection"){ProAccess.Show(Dark);return;}
+        if(DeferredMark.Pending && Confirm(Ux.L("取消下次打开时的更新？当前安装不会改变。","Cancel the pending update? Your installation will stay as it is.","予約した更新を取り消しますか？","예약한 업데이트를 취소할까요?")))
+        {if(!DeferredMark.Cancel())RecordError();}
+        Diagnostics.Show();
     }
     void AddWorkFeatures(FeatureSet set)
     {
@@ -82,18 +81,5 @@ partial class Relay
         var link=Edition.Background?(Edition.Linked?Ux.L("后台已连接","Linked","連携中","연결됨"):
             Ux.L("后台未连接","Offline","未接続","연결 안 됨")):Ux.L("普通版","Standard","通常版","일반판");
         return preview+" · "+link+" · "+TaskIndex.SignalLabel+DeferredMark.Label;
-    }
-    internal void PinWork(BubbleInfo data,bool compose,Envelope letter=null)
-    {
-        if(!Ready || !ProAccess.Active || data==null || data.Reference==null || !Catalog.Valid(data.Reference,MayReadLocal))return;
-        pins.Add(data);
-        if(!compose)return;
-        var card=pins.Find(data);
-        if(card==null || !card.Visible)return;
-        WritePrompt(data.OwnerKey,data.ChatId,card);
-        if(letter==null)return;
-        InlineComposer editor;
-        if(!editors.TryGetValue(data.OwnerKey+"/"+data.ChatId,out editor) || !editor.Recover(letter))
-            throw new InvalidOperationException(Ux.L("已有草稿或问题已变，未覆盖。","Draft or question changed. Nothing overwritten.","下書きや質問が変わったため上書きしません。","초안 또는 질문 변경. 덮어쓰지 않았습니다."));
     }
 }

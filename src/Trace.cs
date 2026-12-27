@@ -65,7 +65,7 @@ sealed class Change
             string kind=target!=""?"rename":r[1];
             if(!seen.Add(r[0]+"\n"+kind+"\n"+r[2])) continue;
             result.Add(new Change {Name=name,Kind=kind,Destination=target,State=r[3],
-                LookupKey=ReviewIndex.FileIdentity(row,r[0]),FileKey=Identity(row.Folder,r[0]),ToKey=Identity(row.Folder,r[2])});
+                LookupKey=Identity(row.Folder,r[0]),FileKey=Identity(row.Folder,r[0]),ToKey=Identity(row.Folder,r[2])});
         }
         return result;
     }

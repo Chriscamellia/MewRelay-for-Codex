@@ -120,7 +120,7 @@ static partial class PromptDispatch
     internal static ChatQuestion Pending(ChatRef row)
     {
         var existing=Active(row);
-        if(existing==null) return DesktopChannel.Pending(row);
+        if(existing==null) return null;
         lock(existing) return existing.Request;
     }
 
@@ -188,14 +188,6 @@ static partial class PromptDispatch
                 var result=await existing.Pipe.Call("turn/steer",new{threadId=row.Id,expectedTurnId=row.Turn,
                     input=TextParts(text),clientUserMessageId=clientId});
                 return Wire.Get(result,"turnId")==row.Turn?Result.Steered:Result.Unknown;
-            }
-            // Keep the desktop's single writer and the current turn, regardless
-            // of which chat the user is viewing. Never fall back on ambiguity.
-            if(existing==null && DesktopChannel.Ready)
-            {
-                Validate(target,permit,answer);
-                if(answer && target.Question.Answer()!=text) throw Changed();
-                return DesktopChannel.Submit(target,text,clientId,answer,queueOnly,receipt);
             }
             if(answer && target.Question.RequestId!=null) throw Changed();
             if(queueOnly && target.Question!=null && target.Question.RequestId!=null) throw Changed();

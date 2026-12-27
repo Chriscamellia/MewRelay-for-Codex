@@ -48,8 +48,6 @@ partial class Relay
     {
         if(session.ElapsedMilliseconds<sweep || busy || previewing) return;
         sweep=session.ElapsedMilliseconds+2000;
-        Outbox.Housekeeping(MayReadLocal);
-        UsageTick();
         if(shelf.Expire(DateTime.UtcNow))
         {
             if(staged!=null && !shelf.Has(staged)) Reset();
@@ -160,7 +158,6 @@ partial class Relay
     {
         if(Preferences.Privacy || entries.Any(x=>x.Draft.Restricted && !MayReadLocal) || entries.Any(x=>x.Draft.Mark!=null) && (recipient==null || !Catalog.Valid(recipient,MayReadLocal)))return false;
         if(!shelf.Confirm(entries,recipient)) return false;
-        Outbox.Placed(recipient);
         if(entries.Contains(staged)) {ClearItem();Hide();}
         ShelfChanged();
         return true;
@@ -193,7 +190,6 @@ partial class Relay
 
     void CloseWorkspaces()
     {
-        if(work!=null && !work.IsDisposed)work.Close();
         if(desk!=null && !desk.IsDisposed) desk.Close();
         foreach(var w in editors.Values.ToList()) w.Close();
         if(finder!=null && !finder.IsDisposed) finder.Close();

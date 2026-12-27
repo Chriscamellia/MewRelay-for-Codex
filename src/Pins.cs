@@ -141,7 +141,7 @@ sealed partial class TipCard
         if(info==null || !Matches(other) || other.History==null || Editing || Preferences.Privacy)return;
         int i=other.History.Turns.FindIndex(r=>r.Id==other.JumpTurn);
         if(i<0)return;
-        serial++; reading=false;info.History=other.History;LayoutStory();Go(jumps[i]+Math.Max(0,other.JumpOffset));Viewed();Invalidate();
+        serial++; reading=false;info.History=other.History;LayoutStory();Go(jumps[i]+Math.Max(0,other.JumpOffset));Invalidate();
     }
     internal bool Pinned;
     internal Action<BubbleInfo> PinAction;

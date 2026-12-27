@@ -69,7 +69,7 @@ static class QuickFind
 
     internal static List<Hit> Read(string owner,bool local,FindKind kind,string term,CancellationToken token)
     {
-        return Scan(owner,local,kind,term,token,false,0).Hits;
+        return Scan(owner,local,kind,term,token).Hits;
     }
 
     internal sealed class Coverage
@@ -80,23 +80,15 @@ static class QuickFind
     }
     // Fast results are examples per chat. Verify mode walks all allowed rows
     // in bounded pages and can be cancelled without publishing partial results.
-    internal static Coverage Scan(string owner,bool local,FindKind kind,string term,CancellationToken token,bool full,int skip,ChatRef within=null)
+    internal static Coverage Scan(string owner,bool local,FindKind kind,string term,CancellationToken token)
     {
         var scan=new Coverage();
         term=(term??"").Trim();
         if(Preferences.Privacy || String.IsNullOrEmpty(owner) || owner!=ChatData.Owner())return scan;
-        if(full && !ProAccess.Active)throw new InvalidOperationException(ProAccess.Locked);
         bool all=kind==FindKind.All;
         var rows=Catalog.List(local,owner);
-        if(within!=null)
-        {
-            if(!full || !Catalog.Valid(within,local))return scan;
-            rows=rows.Where(r=>Library.Source(r)==Library.Source(within)).ToList();
-        }
         scan.Total=rows.Count;
-        int remaining=Math.Max(0,skip);
         Func<Hit,bool> give=h=>{
-            if(remaining>0){remaining--;return true;}
             if(scan.Hits.Count==Limit){scan.More=true;return false;}
             scan.Hits.Add(h);return true;
         };
@@ -106,23 +98,23 @@ static class QuickFind
             foreach(var r in rows.Where(r=>Has(r.Title,term)||Has(r.Project,term)||(term.Length>=4&&Has(r.Id,term))))
             {
                 token.ThrowIfCancellationRequested();
-                if(!full && all && count++>=16){scan.Limited=true;break;}
+                if(all && count++>=16){scan.Limited=true;break;}
                 if(!give(new Hit{Row=r,Kind=FindKind.Title,Title=BubbleInfo.Clean(r.Title,120),Sample=r.Caption}))break;
             }
         }
-        if(within==null && !scan.More && (all || kind==FindKind.Favorite))
+        if(!scan.More && (all || kind==FindKind.Favorite))
         {
             List<Clip> clips;
             try {clips=Library.Saved();}catch{if(!all)throw;clips=new List<Clip>();scan.Limited=true;}
             int count=0;
             foreach(var clip in clips.Where(c=>Has(c.Text,term)||Has(c.Title,term)))
             {
-                if(!full && all && count++>=12){scan.Limited=true;break;}
+                if(all && count++>=12){scan.Limited=true;break;}
                 if(!give(new Hit{Kind=FindKind.Favorite,Clip=clip.Id,Text=clip.Text,
                     Title=BubbleInfo.Clean(clip.Title,120),Sample=Snip(clip.Text,term)}))break;
             }
         }
-        if(!scan.More && (term!="" || !all || within!=null) && kind!=FindKind.Title && kind!=FindKind.Favorite)
+        if(!scan.More && (term!="" || !all) && kind!=FindKind.Title && kind!=FindKind.Favorite)
         using(var db=new TipStore(ClientFiles.History))
         {
             foreach(var row in rows)
@@ -144,10 +136,10 @@ static class QuickFind
                         {
                             var name=ActivityFeed.Leaf(path);
                             if(String.IsNullOrEmpty(name) || !seen.Add(path))continue;
-                            if(!full && seen.Count>(all?3:15)){scan.Limited=true;break;}
+                            if(seen.Count>(all?3:15)){scan.Limited=true;break;}
                             if(!give(new Hit{Kind=FindKind.File,Title=label,Sample=name,Text=name,Row=row,Turn=f[3]}))break;
                         }
-                        if(scan.More || !full && seen.Count>(all?3:15))break;
+                        if(scan.More || seen.Count>(all?3:15))break;
                     }
                     if(!all){if(!scan.More)scan.Read++;continue;}
                 }
@@ -164,7 +156,7 @@ static class QuickFind
                          WHERE thread_id=?1 AND item_type IN ('agentMessage','userMessage') AND json_valid(item_json))
                         WHERE ?2='' OR instr(lower(body),lower(?2))>0
                         ORDER BY rollout_ordinal DESC,item_id DESC LIMIT 24 OFFSET CAST(?3 AS INTEGER)",
-                        row.Id,full?"":term,cursor.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                        row.Id,term,cursor.ToString(System.Globalization.CultureInfo.InvariantCulture));
                     foreach(var item in page)
                     {
                         token.ThrowIfCancellationRequested();
@@ -177,19 +169,19 @@ static class QuickFind
                         var part=kind==FindKind.Code || all?Code(text).FirstOrDefault(v=>Has(v,term)):null;
                         if(part!=null){k=FindKind.Code;text=part;}
                         else if(kind==FindKind.Code)continue;
-                        if(!full && ++matches>(all?3:12)){scan.Limited=true;break;}
+                        if(++matches>(all?3:12)){scan.Limited=true;break;}
                         if(!give(new Hit{Row=row,Turn=item[2],Kind=k,Title=label,Sample=Snip(text,term),Text=text}))break;
                     }
-                    if(page.Count<24 || !full && matches>(all?3:12))break;
+                    if(page.Count<24 || matches>(all?3:12))break;
                     cursor+=page.Count;
-                    if(!full && cursor>=144){scan.Limited=true;break;}
+                    if(cursor>=144){scan.Limited=true;break;}
                 }
                 if(!scan.More)scan.Read++;
             }
         }
         else if(!scan.More)scan.Read=scan.Total;
         token.ThrowIfCancellationRequested();
-        return !Preferences.Privacy && ChatData.Owner()==owner && (!full || ProAccess.Active)?scan:new Coverage();
+        return !Preferences.Privacy && ChatData.Owner()==owner?scan:new Coverage();
     }
 }
 
@@ -200,11 +192,8 @@ sealed class QuickWindow : Surface
     readonly ComboBox kind;
     readonly ListBox matches;
     readonly Label info;
-    readonly Button pin,stage,verify,backPage,nextPage,oneChat;
-    ChatRef within;
+    readonly Button pin,stage,verify;
     CancellationTokenSource openingHit;
-    bool complete;
-    int position;
     readonly System.Windows.Forms.Timer delay=new System.Windows.Forms.Timer{Interval=220};
     readonly System.Windows.Forms.Timer guard=new System.Windows.Forms.Timer{Interval=1100};
     CancellationTokenSource lookup;
@@ -227,9 +216,7 @@ sealed class QuickWindow : Surface
         info=LabelFor("");info.BackColor=BackColor;info.ForeColor=muted;info.Font=small;
         pin=ButtonFor(T("固定预览","Pin preview"),()=>Act(true,false));
         stage=ButtonFor(T("放入暂存架","Stage"),()=>Act(false,false));
-        verify=ButtonFor("",()=>Browse(0));
-        oneChat=ButtonFor("",ScopeSearch);
-        backPage=ButtonFor("‹",()=>Browse(-1));nextPage=ButtonFor("›",()=>Browse(1));
+        verify=ButtonFor("",()=>ProAccess.Show(night));
         StateCaption(new QuickFind.Coverage());
         Primary(stage);
         matches.DrawItem+=Draw;
@@ -266,20 +253,15 @@ sealed class QuickWindow : Surface
         Place(input,17,17,W-161,35);
         Place(kind,W-132,20,115,31);
         Place(matches,17,61,W-34,H-164);
-        Place(info,17,H-97,W-190,33);Place(oneChat,W-162,H-96,145,31);
-        Place(verify,17,H-52,Math.Min(150,W-350),35);
-        Place(backPage,Math.Min(173,W-328),H-52,34,35);
-        Place(nextPage,Math.Min(212,W-289),H-52,34,35);
+        Place(info,17,H-97,W-34,33);
+        Place(verify,17,H-52,Math.Min(208,W-273),35);
         Place(pin,W-244,H-52,107,35);
         Place(stage,W-129,H-52,112,35);
     }
     void Buttons()
     {
         pin.Enabled=Pick!=null && Pick.Row!=null;
-        oneChat.Text=oneChat.AccessibleName=within!=null?Ux.L("返回全部聊天","All chats","全会話へ戻る","전체 채팅으로"):
-            Ux.L("核对这条聊天","This chat only","この会話のみ","이 채팅만")+(ProAccess.Active?"":" · Pro");
-        oneChat.Enabled=within!=null || Pick!=null && Pick.Row!=null && kind.SelectedIndex!=(int)FindKind.Title;
-        pin.Text=Pick!=null && Pick.Turn!="" && ProAccess.Active?Ux.L("看这轮","View turn","この回へ","해당 턴"):T("固定预览","Pin preview");
+        pin.Text=T("固定预览","Pin preview");
         stage.Enabled=Pick!=null;
         stage.Text=Pick!=null && Pick.Kind==FindKind.Title?T("中转正文","Stage chat"):T("暂存片段","Stage text");
     }
@@ -295,26 +277,6 @@ sealed class QuickWindow : Surface
         Line(e.Graphics,mark,small,muted,r.Width-D(96),r.Y+D(6),D(82),D(20),true);
         Line(e.Graphics,hit.Sample,normal,muted,D(12),r.Y+D(27),r.Width-D(26),D(23));
     }
-    void ScopeSearch()
-    {
-        if(within!=null){Changed();return;}
-        var selected=Pick;
-        if(selected==null || selected.Row==null || !ProAccess.Require(night) || !Catalog.Valid(selected.Row,app.MayReadLocal))return;
-        within=selected.Row;complete=true;position=0;delay.Stop();BeginSearch();
-    }
-    void Browse(int direction)
-    {
-        if(direction==0 && lookup!=null && complete)
-        {
-            lookup.Cancel();complete=false;position=0;Changed();return;
-        }
-        if(direction==0 && !complete && !ProAccess.Require(night))return;
-        if(direction==0){complete=!complete;position=0;within=null;}
-        else position=Math.Max(0,position+direction*QuickFind.Limit);
-        delay.Stop();
-        BeginSearch();
-    }
-
     internal void SearchFor(string title)
     {
         kind.SelectedIndex=1;
@@ -324,25 +286,19 @@ sealed class QuickWindow : Surface
 
     void StateCaption(QuickFind.Coverage result)
     {
-        string prefix=within!=null?Ux.L("本聊天","This chat","この会話","이 채팅"):complete?Ux.L("已核对","Checked","確認済み","확인"):
-            Ux.L("快查","Quick","簡易","빠른 검색");
-        verify.Text=complete?Ux.L("返回快查","Quick","簡易へ","빠른 검색"):
-            Ux.L("核对全部","Verify all","全件確認","전체 확인")+(ProAccess.Active?"":" · Pro");
-        backPage.Enabled=complete && position>0;
-        nextPage.Enabled=result.More && complete;
-        info.Text=prefix+" "+result.Read+"/"+result.Total+"  ·  "+(position>0?(position+1)+"–":"")+
-            (position+result.Hits.Count)+(result.More||result.Limited?"+":"")+
-            (!complete && result.Limited?"  ·  "+Ux.L("还有未核对内容","Partial results","一部のみ","일부 결과"):"")+
+        string prefix=            Ux.L("快查","Quick","簡易","빠른 검색");
+        verify.Text=            Ux.L("核对全部","Verify all","全件確認","전체 확인")+" · Pro";
+        info.Text=prefix+" "+result.Read+"/"+result.Total+"  ·  "+
+            result.Hits.Count+(result.More||result.Limited?"+":"")+
+            (result.Limited?"  ·  "+Ux.L("还有未核对内容","Partial results","一部のみ","일부 결과"):"")+
             (result.Long>0?"  ·  "+Ux.L("超长未查","Long items skipped","長文除外","긴 항목 제외")+" "+result.Long:"");
-        Explain(info,result.Limited || result.More?Ux.L("仅列出部分匹配，请核对全部或翻页。","More matches may exist. Verify or change pages.","一部のみ表示中です。全件確認または次のページへ。","일부 결과입니다. 전체 확인 또는 다음 페이지를 이용하세요."):
+        Explain(info,result.Limited || result.More?Ux.L("仅列出部分匹配，精查需激活 Pro。","More matches may exist. Activate Pro for deep search.","一部のみ表示中です。全件確認には Pro が必要です。","일부 결과입니다. 전체 확인은 Pro가 필요합니다."):
             Ux.L("范围只包含已允许查看的本机记录。","Only authorized local records are searched.","許可したローカル履歴のみです。","허용된 로컬 기록만 검색합니다."));
     }
 
     void Changed()
     {
-        within=null;
         if(openingHit!=null)openingHit.Cancel();
-        complete=false;position=0;
         if(lookup!=null) lookup.Cancel();
         matches.Items.Clear();Buttons();
         delay.Stop();delay.Start();
@@ -354,10 +310,6 @@ sealed class QuickWindow : Surface
         var source=lookup=new CancellationTokenSource();
         var token=source.Token;
         string term=input.Text;
-        bool thorough=complete;int startAt=position;
-        var filter=within;
-        if(thorough)verify.Text=Ux.L("取消核对","Cancel","中止","취소");
-        nextPage.Enabled=backPage.Enabled=false;
         bool permit=app.MayReadLocal;
         var type=(FindKind)kind.SelectedIndex;
         try
@@ -367,7 +319,7 @@ sealed class QuickWindow : Surface
             if(IsDisposed || owner=="" || scope!="" && owner!=scope || Preferences.Privacy || permit!=app.MayReadLocal)
             {if(!IsDisposed) Close();return;}
             scope=owner;local=permit;
-            var result=await Task.Run(()=>QuickFind.Scan(owner,permit,type,term,token,thorough,startAt,filter),token);
+            var result=await Task.Run(()=>QuickFind.Scan(owner,permit,type,term,token),token);
             var found=result.Hits;
             token.ThrowIfCancellationRequested();
             if(IsDisposed || permit!=app.MayReadLocal || Preferences.Privacy || owner!=ChatData.Owner()) return;
@@ -398,7 +350,6 @@ sealed class QuickWindow : Surface
                 var cancel=openingHit.Token;
                 var infoCard=await Task.Run(()=>{
                     var cardInfo=ChatData.Hover(hit.Row.Title,local,false,true,hit.Row.Id);
-                    if(ProAccess.Active && hit.Turn!="" && !MiniHistory.Locate(cardInfo,hit.Turn,cancel))return null;
                     return cardInfo;
                 });
                 if(IsDisposed || cancel.IsCancellationRequested || Pick!=hit || Preferences.Privacy || !app.Ready || !Catalog.Valid(hit.Row,app.MayReadLocal)) return;

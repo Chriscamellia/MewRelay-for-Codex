@@ -622,6 +622,7 @@ partial class Relay : Form
     public Relay()
     {
         Current=this;
+        ProAccess.Watch();
         AutoScaleMode = AutoScaleMode.None;
         AllowDrop=true;
         FormBorderStyle = FormBorderStyle.None;
@@ -1902,11 +1903,9 @@ partial class Relay : Form
     [STAThread]
     static void Main(string[] args)
     {
-        if (LinkedCodex.LaunchedByDesktop)
-        {
-            Environment.ExitCode = LinkedCodex.Serve(args);
-            return;
-        }
+#if !MEW_PRO
+        if(ProBootstrap.TryRun(args))return;
+#endif
         Native.SetProcessDpiAwarenessContext(new IntPtr(-4));
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
@@ -1917,28 +1916,21 @@ partial class Relay : Form
         using (var one = new Mutex(true, @"Local\ChatRelay.SingleInstance.v1", out first))
         {
             bool launch = args.Length == 1 && args[0] == "--open-client";
-            bool afterUpdate = args.Length == 2 && args[0] == LinkedCodex.Argument &&
-                Upgrade.IsUpdateNotice(args[1]);
-            bool linked = afterUpdate || args.Length == 1 && args[0] == LinkedCodex.Argument;
             if (!first)
             {
-                if (linked) LinkedCodex.Open();
-                else if (launch) OpenClient();
+                if (launch) OpenClient();
                 else if(WantsControls(args)) RequestControls(channel);
                 return;
             }
             bool resumed=args.Length==2 && args[0]=="--controls" && Upgrade.IsUpdateNotice(args[1]);
-            if((WantsControls(args) || linked && !afterUpdate) && !resumed && DeferredMark.Run(linked))return;
+            if((WantsControls(args)) && !resumed && DeferredMark.Run(false))return;
             using (var f = new Relay())
             {
                 var h = f.Handle;
                 f.Listen(channel);
-                if(afterUpdate) Upgrade.CleanRestart(args[1]);
-                else if(args.Length==1) Upgrade.CleanRestart(args[0]);
+                if(args.Length==1) Upgrade.CleanRestart(args[0]);
                 if(resumed)Upgrade.CleanRestart(args[1]);
-                if (linked)
-                    f.BeginInvoke((MethodInvoker)LinkedCodex.Open);
-                else if (launch)
+                if (launch)
                     f.BeginInvoke((MethodInvoker)OpenClient);
                 else if(resumed || WantsControls(args)) f.BeginInvoke((MethodInvoker)f.ShowControls);
                 Application.Run();

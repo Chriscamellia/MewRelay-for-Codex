@@ -173,6 +173,9 @@ static class Upgrade
         var hashes=Read(Download(Url(version,ListName)),files[0].size==0?MaxList:files[0].size,1);
         if(files[0].size==0) files[0].size=hashes.Length;
         if(!Matches(hashes,files[0]) || !CheckList(hashes,files[1])) throw new InvalidDataException();
+        var signature=System.Text.Encoding.ASCII.GetString(Read(Download(Url(version,ListName+".sig")),1024,1)).Trim();
+        if(!LicenseWire.PublisherProof("MRU2|"+ChannelRelease.Tag(version)+"|"+LicenseWire.Digest(hashes),signature))
+            throw new InvalidDataException();
         var exe=Read(Download(Url(version,Installer)),files[1].size==0?MaxSetup:files[1].size,1);
         if(files[1].size==0) files[1].size=exe.Length;
         if(!Matches(exe,files[1])) throw new InvalidDataException();

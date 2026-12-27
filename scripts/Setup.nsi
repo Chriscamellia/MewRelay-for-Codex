@@ -2,15 +2,15 @@ Unicode true
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
-BrandingText "MewRelay 1.3.0 · Background replies"
+BrandingText "MewRelay 2.0.0 · Background replies"
 Name "MewRelay for Codex · Background"
 OutFile "..\dist\MewRelay-Background-Setup-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\MewRelay"
-VIProductVersion "1.3.0.0"
+VIProductVersion "2.0.0.0"
 VIAddVersionKey "ProductName" "MewRelay for Codex"
-VIAddVersionKey "ProductVersion" "1.3.0"
+VIAddVersionKey "ProductVersion" "2.0.0"
 VIAddVersionKey "FileDescription" "MewRelay for Codex · Windows x64"
-VIAddVersionKey "FileVersion" "1.3.0"
+VIAddVersionKey "FileVersion" "2.0.0"
 VIAddVersionKey "LegalCopyright" "2026 MewRelay contributors"
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
@@ -49,8 +49,8 @@ LangString WelcomeCopy ${LANG_ENGLISH} "Optional in-place update. Background rep
 LangString WelcomeCopy ${LANG_SIMPCHINESE} "选装版会原位更新喵传。后台收发需要激活 Pro。仅新入口在本机转发消息，原 Codex 快捷方式保持不变。"
 LangString ReadyTitle ${LANG_ENGLISH} "Background replies are installed"
 LangString ReadyTitle ${LANG_SIMPCHINESE} "后台回复版已安装"
-LangString ReadyCopy ${LANG_ENGLISH} "Import your Pro license in the control center. When work is saved, quit Codex and open Codex (MewRelay). Once connected, reply from a preview or the kitten. The original shortcut still works without Pro."
-LangString ReadyCopy ${LANG_SIMPCHINESE} "在管理台导入 Pro 授权。任务结束后，保存工作并完全退出 Codex，再打开 Codex (MewRelay)。显示「已连接」后就能从气泡或小猫回复。原 Codex 入口无需激活。"
+LangString ReadyCopy ${LANG_ENGLISH} "Enter your MR2 code under Activate Pro. Let tasks finish, then quit both MewRelay and Codex. Open Codex (MewRelay) to reply from a preview. The original Codex shortcut stays available."
+LangString ReadyCopy ${LANG_SIMPCHINESE} "点「激活 Pro」输入 MR2 激活码。等任务结束，完全退出喵传和 Codex 后，从 Codex (MewRelay) 启动。连接后即可在小窗回复。原 Codex 入口继续可用。"
 LangString LaunchLabel ${LANG_ENGLISH} "Start Codex with MewRelay now"
 LangString LaunchLabel ${LANG_SIMPCHINESE} "现在用喵传启动 Codex"
 LangString CoreTitle ${LANG_ENGLISH} "MewRelay and Start menu shortcut"
@@ -82,9 +82,9 @@ LangString WelcomeCopy ${LANG_KOREAN} "선택 설치로 기존 앱을 업데이�
 LangString ReadyTitle ${LANG_TRADCHINESE} "背景回覆版已安裝"
 LangString ReadyTitle ${LANG_JAPANESE} "バックグラウンド返信をインストールしました"
 LangString ReadyTitle ${LANG_KOREAN} "백그라운드 답변 버전 설치 완료"
-LangString ReadyCopy ${LANG_TRADCHINESE} "請在管理台匯入 Pro 授權。工作結束後儲存並完全結束 Codex，再開啟 Codex (MewRelay)。連線後即可從氣泡或小貓回覆。原 Codex 捷徑無須啟用。"
-LangString ReadyCopy ${LANG_JAPANESE} "管理画面で Pro ライセンスを読み込みます。作業を保存して Codex を終了し、Codex (MewRelay) から起動してください。接続後はプレビューから返信できます。元のショートカットに認証は不要です。"
-LangString ReadyCopy ${LANG_KOREAN} "관리 화면에서 Pro 인증 파일을 가져오세요. 작업을 저장하고 Codex를 완전히 종료한 후 Codex (MewRelay)를 실행하세요. 연결되면 미리 보기에서 답장할 수 있습니다. 기존 바로 가기에는 인증이 필요하지 않습니다."
+LangString ReadyCopy ${LANG_TRADCHINESE} "按「啟用 Pro」輸入 MR2 啟用碼。工作完成後完全結束喵傳和 Codex，再開啟 Codex (MewRelay)。連線後即可從預覽回覆，原 Codex 捷徑仍可使用。"
+LangString ReadyCopy ${LANG_JAPANESE} "「Pro を認証」で MR2 コードを入力します。作業後に MewRelay と Codex を終了し、Codex (MewRelay) から起動するとプレビューで返信できます。元のショートカットも使えます。"
+LangString ReadyCopy ${LANG_KOREAN} "「Pro 인증」에서 MR2 코드를 입력하세요. 작업이 끝나면 MewRelay와 Codex를 모두 종료하고 Codex (MewRelay)를 실행하세요. 연결 후 미리 보기에서 답장할 수 있습니다. 기존 Codex 바로 가기도 사용할 수 있습니다."
 LangString LaunchLabel ${LANG_TRADCHINESE} "現在用喵傳啟動 Codex"
 LangString LaunchLabel ${LANG_JAPANESE} "今すぐ MewRelay で Codex を起動"
 LangString LaunchLabel ${LANG_KOREAN} "지금 MewRelay로 Codex 시작"
@@ -307,7 +307,7 @@ Section "$(CoreTitle)" SecCore
         ${EndIf}
     ${EndIf}
     WriteRegStr HKCU "${APPKEY}" "DisplayName" "MewRelay for Codex"
-    WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "1.3.0"
+    WriteRegStr HKCU "${APPKEY}" "DisplayVersion" "2.0.0"
     WriteRegStr HKCU "${APPKEY}" "Publisher" "MewRelay contributors"
     WriteRegStr HKCU "${APPKEY}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKCU "${APPKEY}" "DisplayIcon" "$INSTDIR\MewRelay.exe"
@@ -459,6 +459,7 @@ Function .onInit
         ${AndIf} $4 != "1.2.2.0"
         ${AndIf} $4 != "1.2.3.0"
         ${AndIf} $4 != "1.3.0.0"
+        ${AndIf} $4 != "2.0.0.0"
             SetErrorLevel 3
             Abort
         ${EndIf}

@@ -59,7 +59,6 @@ sealed partial class ControlCenter
             Row(model["handoff"]);
             Row(model["activate"]);
             Row(model["demo"]);
-            Row(model["linked"]);
             Heading(T("常用开关","Frequent settings"));
             foreach(string key in new[]{"hover","desktop","alerts","local"}) Row(model[key]);
             if(app.HasTransfer && !Preferences.Privacy) Row(model["reveal"]);

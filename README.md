@@ -1,9 +1,9 @@
 <p align="center"><img src="docs/brand/mewrelay.png" width="112" alt="MewRelay"></p>
 <h1 align="center">MewRelay for Codex</h1>
-<p align="center"><strong>Optional background edition · 1.3.0</strong> · Background messaging requires Pro activation</p>
+<p align="center"><strong>Optional background edition · 2.0.0</strong> · Background messaging requires Pro activation</p>
 <p align="center">
-  <a href="https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v1.3.0-background.1/MewRelay-Background-Setup-x64.exe"><img height="36" src="docs/brand/setup-en.svg" alt="Install background replies on Windows x64"></a>
-  <a href="https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1"><img height="36" src="docs/brand/latest-en.svg" alt="Background edition notes and checksums"></a>
+  <a href="https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v2.0.0-background.1/MewRelay-Background-Setup-x64.exe"><img height="36" src="docs/brand/setup-en.svg" alt="Install background replies on Windows x64"></a>
+  <a href="https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v2.0.0-background.1"><img height="36" src="docs/brand/latest-en.svg" alt="Background edition notes and checksums"></a>
 
 </p>
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="docs/i18n/zh-TW.md">繁體中文</a> · <a href="docs/i18n/ja.md">日本語</a> · <a href="docs/i18n/ru.md">Русский</a> · <a href="docs/i18n/id.md">Bahasa Indonesia</a> · <a href="docs/i18n/de.md">Deutsch</a> · <a href="docs/i18n/fr.md">Français</a> · <a href="docs/i18n/ko.md">한국어</a> · <a href="docs/i18n/ar.md">العربية</a></p>
@@ -12,16 +12,16 @@
 
 | What you need | Windows x64 download | Access |
 | --- | --- | --- |
-| Preview chats, transfer text, watch tasks and reply with the target open | [Standard 1.3.0](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0) · [Portable ZIP](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v1.3.0/MewRelay-windows-x64.zip) | Recommended. Basic tools and fixes are free |
-| Reply while Codex is minimized or showing another chat | [Optional background 1.3.0](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1) | Separate pre-release installer. Background messaging requires Pro. Standard never switches automatically |
+| Preview chats, transfer text, watch tasks and reply with the target open | [Standard 2.0.0](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v2.0.0) · [Portable ZIP](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v2.0.0/MewRelay-windows-x64.zip) | Recommended. Basic tools and fixes are free |
+| Reply while Codex is minimized or showing another chat | [Optional background 2.0.0](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v2.0.0-background.1) | Separate pre-release installer. Background messaging requires Pro. Standard never switches automatically |
 
 **Try it first.** Click the tray icon and search for **Try a handoff**. Practice both drags, check the destination draft and choose a simulated answer. The demo uses fictional chats, requires no login and sends nothing.
 
 ![20-second practice with two accounts, a reviewed draft and a simulated answer](docs/practice-en.gif)
 
-**New in 1.3**　The kitten shows pending and running counts together. Each source and destination pair keeps its own transfer progress. Search understands escaped text and Windows paths. Connections shows signal coverage and updates for your edition.
+**New in 2.0**　The public app is MewRelay Free under MIT. It includes previews, two-drag handoff, the task monitor, front-window replies, practice and fixes. Pro is a separate closed-source component. The installer contains Free and the activation screen. You can use Free without a code.
 
-**Offline Pro activation**　One license works in both editions for Attention, Outbox and draft recovery, handoff comparisons and undo, verified search, reading history, account-switch review, related files and tasks, and usage reminders. Background messaging additionally requires the optional build. Import a file issued for this Windows profile under **General → Offline activation**. If you already use the background build, review the change before upgrading. [Access and activation](docs/activation.md#english) · [Background setup](docs/background-replies.md#reply-in-the-background) · [Changelog](CHANGELOG.md)
+**Activate Pro**　Open **General → Activate Pro**, enter your `MR2` code and select **Activate & install**. MewRelay verifies and downloads the signed component for your edition. After work finishes, quit MewRelay and any linked Codex session, then reopen. One Windows profile uses one seat across both editions and Codex accounts. The 1.3 offline file stays with 1.3. Get a 2.0 code from the issuer before upgrading if you need Pro. [Features and activation](docs/activation.md#english) · [Background setup](docs/background-replies.md#reply-in-the-background) · [Changelog](CHANGELOG.md)
 
 <details>
 <summary>See a hover preview</summary>
@@ -50,8 +50,8 @@ A deep link identifies the original chat. It does not grant access or import his
 
 ## Install and try it
 
-1. Finish running tasks, save your drafts and quit both Codex and MewRelay from the system tray. Run the [background installer](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v1.3.0-background.1/MewRelay-Background-Setup-x64.exe). It updates MewRelay in place and leaves the ordinary Codex shortcut alone. Standard installs never auto-update to this optional build.
-2. Import the license in **General → Offline activation**. Open **Codex (MewRelay)** and look for **Connected** in the control center. Hover over a title under **Pinned**, **Projects** or **Recent**. Scroll inside the bubble, pin it with the top-right button or move it by its header. Pins can stay visible while you use another app. [Dark mode preview](docs/dark-en.png) · [Prompt editor](docs/prompt-en.png)
+1. Finish running tasks, save your drafts and quit both Codex and MewRelay from the system tray. Run the [background installer](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v2.0.0-background.1/MewRelay-Background-Setup-x64.exe). It updates MewRelay in place and leaves the ordinary Codex shortcut alone. Standard installs never auto-update to this optional build.
+2. Enter your MR2 code under **General → Activate Pro**, install and exit MewRelay. Open **Codex (MewRelay)** and look for **Connected** in the control center. Hover over a title under **Pinned**, **Projects** or **Recent**. Scroll inside the bubble, pin it with the top-right button or move it by its header. Pins can stay visible while you use another app. [Dark mode preview](docs/dark-en.png) · [Prompt editor](docs/prompt-en.png)
 3. Open **Shelf**, **Quick search**, **Activity** or **Inbox** from **Essentials**. The optional global search shortcut is **Ctrl + Alt + Space**. Search can match titles, replies, fenced code, filenames and favorites. Use the full search for workspace, project and date filters. [Quick search](docs/quick-en.png)
 
 If MewRelay cannot verify the ChatGPT launch entry, search Windows Settings for **App execution aliases** and check that `chatgpt-desktop.exe` is enabled. If the entry is missing, update ChatGPT and try again.
@@ -109,20 +109,20 @@ The shelf holds up to 40 items in memory for 30 minutes each. Save favorites exp
 
 **Cloud chat without local history** — drag selected text into the shelf, or select it in the original window and click the [selected-text panel](docs/auto-share-en.png) if the client exposes it. Unloaded chat history is unavailable. For an existing shared URL, drag it in directly. **Link · 60s** is a manual fallback. Check the audience in the original Share dialog before copying. A personal share link may expose the snapshot to anyone who gets it. [Sharing guide](https://help.openai.com/en/articles/7925741-sharing-conversations-and-scheduled-tasks-in-chatgpt)
 
-**Upgrading from background 1.2.3?** Its updater points to the standard installer. To keep the linked shortcut, choose `MewRelay-Background-Setup-x64.exe` from the [optional release](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1). Finish tasks, save drafts and exit both Codex and MewRelay before installing.
+**Upgrading from background 1.2.3?** Its updater points to the standard installer. To keep the linked shortcut, choose `MewRelay-Background-Setup-x64.exe` from the [optional release](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v2.0.0-background.1). Finish tasks, save drafts and exit both Codex and MewRelay before installing.
 
 ## Upgrading from ChatRelay
 
 The repository and downloads have new names. ChatRelay 0.x and 1.0.0 may miss the new release in the old updater.
 
 1. Finish active transfers and turns started in ChatRelay. Save drafts or favorites you want to keep. Quit ChatRelay from the tray.
-2. Run [MewRelay-Background-Setup-x64.exe](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v1.3.0-background.1/MewRelay-Background-Setup-x64.exe) under the same Windows account. Leave the old installation in place. Setup recognizes the standard per-user installation and migrates its shortcuts. Existing settings and encrypted favorites stay in the same profile.
+2. Run [MewRelay-Background-Setup-x64.exe](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/download/v2.0.0-background.1/MewRelay-Background-Setup-x64.exe) under the same Windows account. Leave the old installation in place. Setup recognizes the standard per-user installation and migrates its shortcuts. Existing settings and encrypted favorites stay in the same profile.
 3. Start **Codex (MewRelay)** from the desktop, Start menu or control center. To return to ordinary mode, fully quit Codex and open its original shortcut.
 
 ## Updates and limits
 
-- Installed 1.3 builds check their own release channel. After verification you can stage an update for the next manual launch or cancel in Connections. Save drafts and finish work before quitting. Portable builds open the release page. Public installers lack Windows code signing. [Check SHA-256](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0-background.1).
+- Installed 2.0 builds check their own release channel. After verification you can stage an update for the next manual launch or cancel in Connections. Save drafts and finish work before quitting. Portable builds open the release page. Version 2.0 verifies a publisher signature on the update manifest. Public installers lack Windows Authenticode signing. [Check SHA-256](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v2.0.0-background.1).
 - Requires Windows x64, .NET Framework 4.8 and compatible desktop data. The default path uses accessibility, local records and a cropped OCR fallback. Legacy import may move the pointer. Paste compatibility uses the clipboard. Optional live views show only already-open windows.
-- Local records can lag. Verify important results in Codex. Screenshots use fictional examples. The MIT license covers this project, including the original kitten assets.
+- Local records can lag. Verify important results in Codex. Screenshots use fictional examples. The MIT license covers the published source and original kitten assets. The separately delivered Pro component is proprietary. Prior MIT releases and contributor credits are preserved.
 
 [Compatibility and troubleshooting](docs/compatibility.md) · [Privacy and security](SECURITY.md) · [Build and contribute](CONTRIBUTING.md) · [MIT](LICENSE) · [Windows checks](https://github.com/Chriscamellia/MewRelay-for-Codex/actions/workflows/windows.yml)

@@ -184,7 +184,6 @@ sealed partial class TipCard : Form
 
     public void Prepare(BubbleInfo value, float scale, bool useDark, int maxHeight = 0)
     {
-        SaveTrail();
         info = value;
         k = scale;
         dark = useDark;
@@ -343,7 +342,6 @@ sealed partial class TipCard : Form
 
     public void Dismiss()
     {
-        SaveTrail();
         if (Visible)
             Hide();
         info = null;

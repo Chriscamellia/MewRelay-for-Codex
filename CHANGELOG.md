@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0.0-background.1 · 2026-12-28 · Optional background pre-release · 后台选装版
+
+[Windows x64 Standard](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v2.0.0) · [Optional background installer](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v2.0.0-background.1) · [Activation / 激活](docs/activation.md)
+
+- Free remains MIT-licensed. Keep previews, the task monitor and kitten, two-drag account handoffs, local quick search, visible-window replies, practice and fixes. No code is required for Free.
+- Use an MR2 code to download a signed, closed-source Pro component for the installed edition. The same Windows user shares one device seat across both editions and Codex accounts. The optional background installer stays on the pre-release channel. Standard updates never add background replies.
+- Review the new renewal and device rules before switching. Version 1.3 license files still apply to 1.3. Prior MIT releases, credits and the fixes contributed by PPH110 remain in history.
+- Official 2.0 updates verify a signed checksum list in addition to release hashes. The Windows installers do not carry an Authenticode certificate.
+
+**中文**
+
+- Free 继续按 MIT 开源，预览、两次拖动、任务中心、小猫、快查、前台回复、练习和修复均免费。
+- 需要高级功能时，在「激活 Pro」输入 MR2 码即可安装对应的闭源签名组件。同一 Windows 用户跨 Codex 账号和版本共用一个名额。后台收发需另装预发布版，普通版不会自动切换。
+- 旧版授权文件仍用于 1.3。请在升级前查看[续验和换机说明](docs/activation.md#简体中文)。历史 MIT 版本和贡献者署名保留。
+- 更新会核验与版本和渠道对应的发布签名及文件哈希。Windows 安装包未使用 Authenticode 签名。
+
 ## 1.3.0-background.1 · 2026-12-27 · Optional Windows download
 
 **Optional pre-release. Background replies require Pro starting with this version.** If you use background messaging, obtain your offline license before upgrading. Prefer basic tools? [Get the standard build](https://github.com/Chriscamellia/MewRelay-for-Codex/releases/tag/v1.3.0). The two editions install in the same location and share one Windows profile.

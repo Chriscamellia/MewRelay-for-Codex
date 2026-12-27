@@ -31,6 +31,18 @@ sealed class Receipt
 }
 
 [DataContract]
+sealed class ReadPosition
+{
+    [DataMember] internal string Key="",Turn="";
+    [DataMember] internal long Ord=0,Through=0;
+    [DataMember] internal float Offset=0;
+    internal static string When(long ms)
+    {
+        return ms>0 && ms<253402300800000L?DateTimeOffset.FromUnixTimeMilliseconds(ms).ToLocalTime().ToString("MM/dd HH:mm"):"—";
+    }
+}
+
+[DataContract]
 sealed class LibraryData
 {
     [DataMember] internal List<Clip> Clips=new List<Clip>();
@@ -127,29 +139,8 @@ static class Library
         }
     }
 
-    internal static ReadPosition Position(ChatRef row)
-    {
-        if(Preferences.Privacy || !ProAccess.Active)return null;
-        lock(Gate)
-        {
-            var poses=Read().Positions;
-            var key=ReadPosition.Identity(row);
-            return poses==null || key==""?null:poses.FirstOrDefault(x=>x!=null && x.Key==key);
-        }
-    }
-    internal static bool Remember(ReadPosition p)
-    {
-        if(Preferences.Privacy || !ProAccess.Active || p==null || p.Through<=0 || String.IsNullOrEmpty(p.Key))return false;
-        return Change(d=>{
-            if(d.Positions==null)d.Positions=new List<ReadPosition>();
-            d.Positions.RemoveAll(x=>x==null || x.Key==p.Key);
-            d.Positions.Insert(0,p);
-            if(d.Positions.Count>256)d.Positions.RemoveRange(256,d.Positions.Count-256);
-            return true;
-        });
-    }
-    internal static bool ClearPositions(){return Change(d=>{d.Positions=null;return true;});}
 
+    internal static bool ClearPositions(){return Change(d=>{d.Positions=null;return true;});}
     internal static List<Clip> Saved()
     {
         lock(Gate) {return Read().Clips.ToList();}
@@ -197,18 +188,6 @@ static class Library
             var receipt=Read().Delivered.FirstOrDefault(r=>r.Key==key);
             return new HashSet<string>(receipt==null?new string[0]:receipt.Seen);
         }
-    }
-
-    internal static bool Undo(string key)
-    {
-        if(!ProAccess.Active || String.IsNullOrEmpty(key))return false;
-        return Change(d=>{
-            var line=d.Delivered.FirstOrDefault(x=>x.Key==key);
-            if(line==null || line.Previous==null)return false;
-            d.Delivered.Remove(line);
-            if(line.Previous.Length>0)d.Delivered.Insert(0,new Receipt{Key=key,Seen=line.Previous});
-            return true;
-        });
     }
 
     internal static bool Confirm(IEnumerable<Receipt> marks)

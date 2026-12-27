@@ -248,11 +248,9 @@ static partial class Suite
         {
             Native.SetProcessDpiAwarenessContext(new IntPtr(-4));
             Application.EnableVisualStyles();
-            if(args.Length==1 && args[0]=="--workspace-lab") return WorkspaceLab();
             if(args.Length==2 && args[0]=="--desktop-lab" && args[1]=="launch") return Relay.LaunchLab();
             if(args.Length==2 && args[0]=="--desktop-lab") return DesktopLab(args[1]=="dark");
             if(args.Length==2 && args[0]=="--loopback") return ServerCheck(args[1]);
-            if(args.Length==1 && args[0]=="--reply-lab") return ReplyLab();
             if(args.Length==1 && args[0]=="--menus") return Menus();
             if(args.Length==1 && args[0]=="--check-update") return LiveReleaseCheck();
             Icons();
@@ -260,8 +258,6 @@ static partial class Suite
             ThreadDrops();
             DeviceCases();
             DeliveryCases();
-            WorkCases();
-                AdvancedCases();
                 OfflineChecks();
             Commands();
             const string submenu="复制工作目录复制为markdown";
@@ -314,7 +310,6 @@ static partial class Suite
                 }
             }
             Expect(!Directory.Exists(directory), "isolated fixture removed");
-            System.Threading.Tasks.Task.Run((Action)LinkedCases).GetAwaiter().GetResult();
             Console.WriteLine("PASS  " + checks + " checks, synthetic profile only");
             return 0;
         }
